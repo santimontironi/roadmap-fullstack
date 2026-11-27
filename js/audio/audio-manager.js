@@ -59,12 +59,19 @@ function noiseBurst(ctx, output, noise, { start, duration, gain, filter = "bandp
 
 // Catálogo de efectos. Cada uno recibe el contexto, la salida y el instante de inicio.
 const EFFECTS = {
-  // Clic en un edificio: golpe de madera y campana.
+  // Clic en una sección del reino (edificio o tecnología): golpe de madera y doble campana.
   select(ctx, out, noise, t) {
-    noiseBurst(ctx, out, noise, { start: t, duration: 0.07, gain: 0.35, from: 900, q: 3 });
-    tone(ctx, out, { type: "sine", freq: 880, start: t, duration: 1.3, gain: 0.22 });
-    tone(ctx, out, { type: "sine", freq: 1318.5, start: t + 0.01, duration: 0.9, gain: 0.08 });
-    tone(ctx, out, { type: "triangle", freq: 440, start: t, duration: 0.8, gain: 0.1 });
+    noiseBurst(ctx, out, noise, { start: t, duration: 0.08, gain: 0.5, from: 700, q: 3 });
+    tone(ctx, out, { type: "triangle", freq: 220, start: t, duration: 0.5, gain: 0.2 });
+    tone(ctx, out, { type: "sine", freq: 659.25, start: t, duration: 1.1, gain: 0.26 });
+    tone(ctx, out, { type: "sine", freq: 880, start: t + 0.08, duration: 1.5, gain: 0.32 });
+    tone(ctx, out, { type: "sine", freq: 1318.5, start: t + 0.09, duration: 1, gain: 0.1 });
+  },
+  // Pasar de sección dentro del códice: hoja que se da vuelta y un toque de pluma.
+  page(ctx, out, noise, t) {
+    noiseBurst(ctx, out, noise, { start: t, duration: 0.2, gain: 0.3, from: 1200, to: 3800, q: 0.9 });
+    noiseBurst(ctx, out, noise, { start: t + 0.05, duration: 0.12, gain: 0.14, filter: "highpass", from: 4500, q: 0.7 });
+    tone(ctx, out, { type: "sine", freq: 1046.5, freqEnd: 987.77, start: t + 0.04, duration: 0.35, gain: 0.08 });
   },
   // Botones y secciones: un toque corto y suave.
   click(ctx, out, noise, t) {
@@ -74,9 +81,12 @@ const EFFECTS = {
   open(ctx, out, noise, t) {
     noiseBurst(ctx, out, noise, { start: t, duration: 0.32, gain: 0.22, from: 450, to: 2600, q: 0.8 });
   },
-  // Viajar a una región: ráfaga de viento grave.
+  // Viajar a un reino: llamada de cuerno (quinta Re–La) sobre una ráfaga de viento.
   travel(ctx, out, noise, t) {
-    noiseBurst(ctx, out, noise, { start: t, duration: 0.9, gain: 0.16, filter: "lowpass", from: 300, to: 1100, q: 0.5 });
+    noiseBurst(ctx, out, noise, { start: t, duration: 1.2, gain: 0.3, filter: "lowpass", from: 250, to: 1400, q: 0.5 });
+    tone(ctx, out, { type: "triangle", freq: 293.66, start: t, duration: 0.55, gain: 0.3, attack: 0.04 });
+    tone(ctx, out, { type: "triangle", freq: 440, start: t + 0.2, duration: 1.1, gain: 0.34, attack: 0.04 });
+    tone(ctx, out, { type: "sine", freq: 587.33, start: t + 0.2, duration: 1.3, gain: 0.12, attack: 0.06 });
   },
   // Interruptores de configuración.
   toggle(ctx, out, noise, t) {

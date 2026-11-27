@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createRenderer, createQualityGovernor } from "./renderer.js";
+import { createRenderer, createRenderPipeline, createQualityGovernor } from "./renderer.js";
 import { createScene } from "./scene.js";
 import { createCamera, createCameraDirector, viewFor } from "./camera.js";
 import { createControls } from "./controls.js";
@@ -27,8 +27,9 @@ const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => res
  * @param {(id:string|null, screen:{x:number,y:number}, moveOnly?:boolean) => void} options.onHover
  * @param {(id:string) => void} options.onSelect
  * @param {() => boolean} options.isInputEnabled
+ * @param {"low"|"medium"|"high"} options.quality
  */
-export async function createWorld({ canvas, labelsContainer, regions, locations, onLoadProgress, onHover, onSelect, isInputEnabled }) {
+export async function createWorld({ canvas, labelsContainer, regions, locations, onLoadProgress, onHover, onSelect, isInputEnabled, quality }) {
   const renderer = createRenderer(canvas);
   const scene = createScene();
   const camera = createCamera(canvas.clientWidth / canvas.clientHeight);
@@ -137,21 +138,26 @@ export async function createWorld({ canvas, labelsContainer, regions, locations,
     onSelect,
   });
 
-  // Sombras estáticas: se dibujan una sola vez tras construir la escena.
+  // Sombras estáticas: se dibujan una sola vez tras construir la escena (y al cambiar la calidad).
   sun.target.position.set(0, 0, 0);
-  renderer.shadowMap.needsUpdate = true;
+  const pipeline = createRenderPipeline({ renderer, scene, camera, sun });
 
   const handleResize = () => {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
-    renderer.setSize(width, height, false);
+    pipeline.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   };
   window.addEventListener("resize", handleResize);
-  const governQuality = createQualityGovernor(renderer, handleResize);
-  const dayNight = createDayNight({ renderer, scene, sky, lights, water, clouds, motes });
+  const governQuality = createQualityGovernor(renderer, pipeline.ceiling, handleResize);
+  pipeline.setQuality(quality);
+  const dayNight = createDayNight({
+    renderer, scene, sky, lights, water, clouds, motes,
+    onBlend: pipeline.setNight,
+    getGlowGain: pipeline.glowGain,
+  });
 
   // Vista de presentación: órbita lenta alrededor de la isla.
   controls.enabled = false;
@@ -182,7 +188,7 @@ export async function createWorld({ canvas, labelsContainer, regions, locations,
     lastCamera.copy(camera.matrixWorld);
     interactions.update(cameraMoved);
     labels.update();
-    renderer.render(scene, camera);
+    pipeline.render(delta);
     governQuality(delta);
   });
 
@@ -226,6 +232,10 @@ export async function createWorld({ canvas, labelsContainer, regions, locations,
       roads.setMainLit(regionId, complete);
     },
     setNight: (night, options) => dayNight.set(night, options),
+    setQuality(level) {
+      pipeline.setQuality(level);
+      dayNight.refresh();
+    },
     setPaused(value) {
       paused = value;
     },

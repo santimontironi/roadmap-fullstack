@@ -39,7 +39,12 @@ const NIGHT = {
   windows: 1.6,
 };
 
-export function createDayNight({ renderer, scene, sky, lights, water, clouds, motes }) {
+/**
+ * @param {object} options
+ * @param {(t:number) => void} options.onBlend avisa la mezcla día/noche al pipeline (resplandor).
+ * @param {() => number} options.getGlowGain multiplicador del brillo de ventanas según la calidad gráfica.
+ */
+export function createDayNight({ renderer, scene, sky, lights, water, clouds, motes, onBlend, getGlowGain }) {
   let value = 0; // 0 = día, 1 = noche
   let from = 0;
   let to = 0;
@@ -64,10 +69,13 @@ export function createDayNight({ renderer, scene, sky, lights, water, clouds, mo
     mix(DAY.motes, NIGHT.motes, motes.material.color);
     motes.material.size = THREE.MathUtils.lerp(DAY.motesSize, NIGHT.motesSize, t);
     renderer.toneMappingExposure = THREE.MathUtils.lerp(DAY.exposure, NIGHT.exposure, t);
-    windowMaterial.emissiveIntensity = THREE.MathUtils.lerp(DAY.windows, NIGHT.windows, t);
+    windowMaterial.emissiveIntensity = THREE.MathUtils.lerp(DAY.windows, NIGHT.windows, t) * getGlowGain();
+    onBlend(t);
   };
 
   return {
+    /** Reaplica el ambiente actual (por ejemplo, tras cambiar la calidad gráfica). */
+    refresh: () => apply(value),
     /** Cambia de ambiente; `instant` evita la transición (por ejemplo, al restaurar la preferencia guardada). */
     set(night, { instant = false } = {}) {
       to = night ? 1 : 0;

@@ -350,6 +350,50 @@
 .setting__description { font-size: var(--text-sm); color: var(--text-on-dark-muted); }
 .settings__note { font-size: var(--text-xs); color: var(--text-on-dark-muted); }
 
+/* Calidad gráfica: grupo de radios con aspecto de selector segmentado. */
+.setting--quality {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin: 0;
+  padding: 0 0 var(--space-4);
+  border: 0;
+  border-bottom: 1px solid var(--surface-line);
+}
+
+.setting__legend {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0;
+}
+
+.quality-switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid var(--surface-line);
+}
+
+.quality-switch input { position: absolute; opacity: 0; pointer-events: none; }
+
+.quality-switch label {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  border-radius: calc(var(--radius-md) - 3px);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.quality-switch label:hover { background: rgb(255 255 255 / 0.08); }
+.quality-switch input:checked + label { background: var(--brass-500); color: var(--wood-900); }
+.quality-switch input:focus-visible + label { box-shadow: var(--ring-focus); }
+
 /* Interruptor accesible: <button role="switch" aria-checked> */
 .switch {
   position: relative;

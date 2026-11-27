@@ -13,7 +13,7 @@ export function buildViews(tech) {
 
 function link(view, currentKey, leading) {
   const current = view.key === currentKey ? ' aria-current="page"' : "";
-  return `<li><button class="codex-nav__link" type="button" data-view="${view.key}"${current}>${leading}<span>${escapeHtml(view.title)}</span></button></li>`;
+  return `<li><button class="codex-nav__link" type="button" data-sound="page" data-view="${view.key}"${current}>${leading}<span>${escapeHtml(view.title)}</span></button></li>`;
 }
 
 export function renderNavigation(tech, views, currentKey, conceptStatus) {
@@ -49,7 +49,7 @@ export function renderPager(views, currentKey) {
   const next = views[index + 1];
   return `
     <nav class="pager" aria-label="Navegación entre secciones">
-      ${previous ? `<button class="pager__link" type="button" data-view="${previous.key}"><span class="pager__hint">← Anterior</span><span class="pager__title">${escapeHtml(previous.title)}</span></button>` : ""}
-      ${next ? `<button class="pager__link pager__link--next" type="button" data-view="${next.key}"><span class="pager__hint">Siguiente →</span><span class="pager__title">${escapeHtml(next.title)}</span></button>` : ""}
+      ${previous ? `<button class="pager__link" type="button" data-sound="page" data-view="${previous.key}"><span class="pager__hint">← Anterior</span><span class="pager__title">${escapeHtml(previous.title)}</span></button>` : ""}
+      ${next ? `<button class="pager__link pager__link--next" type="button" data-sound="page" data-view="${next.key}"><span class="pager__hint">Siguiente →</span><span class="pager__title">${escapeHtml(next.title)}</span></button>` : ""}
     </nav>`;
 }

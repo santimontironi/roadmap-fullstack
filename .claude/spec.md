@@ -270,3 +270,9 @@ the-developer-kingdom/
 - `docs/screenshots/` contiene las capturas que usa el README (no las carga la aplicación).
 - El audio (música y efectos) se sintetiza con Web Audio API en `js/audio/`: no hay archivos en `assets/audio/`. Las preferencias de sonido y ambiente se guardan en LocalStorage con una clave propia, separada del progreso.
 - `js/world/day-night.js` controla el ciclo día/noche; `js/interface/settings-panel.js` el diálogo de configuración.
+- **Calidad gráfica** (diálogo de configuración, se guarda con las demás preferencias; por defecto `low`). La define `js/world/renderer.js`:
+  - **Baja:** render directo, sombras 2048 px, resolución hasta 1.5×.
+  - **Media:** sombras 4096 px y resplandor (`UnrealBloomPass`) que de noche hace brillar las ventanas; resolución hasta 2×.
+  - **Alta:** suma oclusión ambiental (`GTAOPass`, solo con geometría opaca) y resolución hasta 2.5×.
+  - El post-procesado se crea recién al elegir media o alta. El regulador de cuadros sigue bajando la resolución si los fps caen.
+  - Los pases de post-procesado de Three.js están copiados en `js/vendor/three/addons/` (`postprocessing/`, `shaders/`, `math/`).

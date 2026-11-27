@@ -226,6 +226,23 @@
         </div>
         <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="setting-night-label" data-setting="night" data-sound="toggle"></button>
       </div>
+      <fieldset class="setting setting--quality">
+        <legend class="setting__legend">
+          <svg class="icon setting__icon" aria-hidden="true"><use href="#i-gem"/></svg>
+          <span class="setting__text">
+            <span class="setting__title">Calidad gráfica</span>
+            <span class="setting__description">Media suma sombras más finas y resplandor; alta, sombreado ambiental y resolución completa. Si el reino se pone lento, volvé a baja.</span>
+          </span>
+        </legend>
+        <div class="quality-switch">
+          <input type="radio" id="quality-low" name="quality" value="low">
+          <label for="quality-low" data-sound="toggle">Baja</label>
+          <input type="radio" id="quality-medium" name="quality" value="medium">
+          <label for="quality-medium" data-sound="toggle">Media</label>
+          <input type="radio" id="quality-high" name="quality" value="high">
+          <label for="quality-high" data-sound="toggle">Alta</label>
+        </div>
+      </fieldset>
       <p class="settings__note">Tus preferencias se guardan en este navegador.</p>
     </div>
   </dialog>
@@ -313,6 +330,7 @@
     <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21 8 9l4-6 4 6z"/></symbol>
     <symbol id="i-fly" viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></symbol>
   </svg>
 </body>

@@ -4,8 +4,6 @@
 
 The Developer Kingdom transforma el camino para convertirse en desarrollador Full Stack, desde cero, en una isla de fantasía construida con Three.js. Cada región es una etapa del aprendizaje y cada edificio guarda el conocimiento de una tecnología: explicaciones progresivas, ejemplos de código, ejercicios y un sistema de progreso que ilumina el mundo a medida que avanzás.
 
-![Vista general del reino](docs/screenshots/mapa.png)
-
 ## Contenido
 
 - [En pocas palabras](#en-pocas-palabras)

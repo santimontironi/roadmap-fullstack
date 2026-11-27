@@ -1,14 +1,18 @@
-// Preferencias del usuario (sonido y ambiente) persistidas en LocalStorage, separadas del progreso.
+// Preferencias del usuario (sonido, ambiente y calidad gráfica) persistidas en LocalStorage, separadas del progreso.
 
 const STORAGE_KEY = "developer-kingdom:settings";
-const DEFAULTS = { music: true, sfx: true, night: false };
+const DEFAULTS = { music: true, sfx: true, night: false, quality: "low" };
+// Claves con valores enumerados; el resto son booleanas.
+const ALLOWED_VALUES = { quality: ["low", "medium", "high"] };
+
+const isValid = (key, value) => (ALLOWED_VALUES[key] ? ALLOWED_VALUES[key].includes(value) : typeof value === "boolean");
 
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
-    // Solo se aceptan claves conocidas con valores booleanos.
+    // Solo se aceptan claves conocidas con valores válidos.
     return Object.fromEntries(
-      Object.entries(DEFAULTS).map(([key, fallback]) => [key, typeof saved?.[key] === "boolean" ? saved[key] : fallback]),
+      Object.entries(DEFAULTS).map(([key, fallback]) => [key, isValid(key, saved?.[key]) ? saved[key] : fallback]),
     );
   } catch (error) {
     console.warn("No se pudieron leer las preferencias; se usan los valores por defecto.", error);
@@ -23,7 +27,7 @@ export function createSettingsStore() {
   return {
     get: (key) => settings[key],
     set(key, value) {
-      if (!(key in DEFAULTS) || settings[key] === value) return;
+      if (!(key in DEFAULTS) || !isValid(key, value) || settings[key] === value) return;
       settings[key] = value;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));

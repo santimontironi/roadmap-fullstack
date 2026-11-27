@@ -116,6 +116,7 @@ async function start() {
       onHover: (id, screen) => ui.showTooltip(id, screen),
       onSelect: (id) => selectLocation(id),
       isInputEnabled: ui.isWorldInputEnabled,
+      quality: settings.get("quality"),
     });
   } catch (error) {
     console.error(error);
@@ -133,20 +134,11 @@ async function start() {
       world.setNight(value);
       audio.setNight(value);
     }
+    if (key === "quality") world.setQuality(value);
   });
 
   progress.subscribe((event) => {
     syncWorld();
-  world.setNight(settings.get("night"), { instant: true });
-
-  settings.subscribe((key, value) => {
-    if (key === "music") audio.setMusic(value);
-    if (key === "sfx") audio.setSfx(value);
-    if (key === "night") {
-      world.setNight(value);
-      audio.setNight(value);
-    }
-  });
     navigation.update();
     regionPanel.refresh();
     progressPanel.refresh();
