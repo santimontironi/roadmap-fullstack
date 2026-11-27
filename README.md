@@ -2,6 +2,8 @@
 
 **Un roadmap Full Stack convertido en un reino medieval 3D explorable.**
 
+> 🚀 **Muy pronto en producción.** El reino se va a poder recorrer online, sin instalar nada. Mientras tanto, podés ejecutarlo en tu computadora siguiendo [Cómo ejecutarlo](#cómo-ejecutarlo).
+
 The Developer Kingdom transforma el camino para convertirse en desarrollador Full Stack, desde cero, en una isla de fantasía construida con Three.js. Cada región es una etapa del aprendizaje y cada edificio guarda el conocimiento de una tecnología: explicaciones progresivas, ejemplos de código, ejercicios y un sistema de progreso que ilumina el mundo a medida que avanzás.
 
 ## Contenido
@@ -29,7 +31,7 @@ The Developer Kingdom transforma el camino para convertirse en desarrollador Ful
 | 🗺️ **Explorar** | Un mundo 3D real con 8 regiones y 39 edificios que representan tecnologías y proyectos. |
 | 📖 **Aprender** | Un códice por lugar: explicaciones desde cero, ejemplos de código, ejercicios y proyectos integradores. |
 | 🏆 **Progresar** | El avance se guarda en el navegador y se ve en el mapa: faros, caminos dorados y regiones conquistadas. |
-| 🌙 **Ambientar** | Ciclo día/noche, música medieval generativa y efectos de sonido, todo configurable. |
+| 🌙 **Ambientar** | Ciclo día/noche, música medieval generativa, efectos de sonido y tres niveles de calidad gráfica, todo configurable. |
 | 📱 **Usar en cualquier lado** | Escritorio, tablet y móvil, con teclado, ratón o pantalla táctil. |
 
 ## Funcionalidades
@@ -117,27 +119,41 @@ Las figuras isométricas explicativas con la skill **Anatomy** (por ejemplo, cli
 
 ## Cómo ejecutarlo
 
-El proyecto usa HTML, CSS y JavaScript sin bundler ni dependencias que instalar. Como usa ES modules, tiene que servirse por HTTP (no funciona abriendo `index.html` con doble clic).
+No hay nada que instalar ni compilar: es HTML, CSS y JavaScript puro, con Three.js incluido en el repositorio. Solo hace falta un servidor local.
 
-Con Python:
+### Requisitos
+
+- Un navegador moderno con **WebGL 2**: Chrome, Edge, Firefox o Safari actualizados.
+- **Python 3** o **Node.js**, solo para levantar el servidor local.
+
+### 1. Clonar el repositorio
 
 ```bash
-python -m http.server 5173
+git clone https://github.com/santimontironi/roadmap-fullstack.git
+cd roadmap-fullstack
 ```
 
-O con Node.js:
+### 2. Levantar un servidor local
 
-```bash
-npx serve .
-```
+Elegí una de estas opciones, desde la carpeta del proyecto:
 
-Después abrí `http://localhost:5173` (o la URL que indique `serve`).
+| Opción | Comando | Dirección |
+|---|---|---|
+| Python | `python -m http.server 5173` | `http://localhost:5173` |
+| Node.js | `npx serve .` | `http://localhost:3000` |
+| VS Code | Extensión **Live Server** → *Open with Live Server* | La abre sola |
 
-**Requisitos:** un navegador moderno con WebGL 2 (Chrome, Edge, Firefox o Safari actualizados).
+### 3. Abrir el reino
 
-### Publicarlo
+Entrá a la dirección en el navegador, esperá a que termine la carga y tocá **Entrar al reino**.
 
-Al ser un sitio estático, se puede publicar tal cual en GitHub Pages, Netlify, Vercel o Cloudflare Pages, sin paso de build.
+> **¿Por qué no alcanza con abrir `index.html`?** La aplicación usa ES modules, y los navegadores los bloquean cuando la página se abre con doble clic (`file://`). Por eso hace falta servirla por HTTP.
+
+### Si algo no funciona
+
+- **Pantalla en blanco o error de módulos:** la página se abrió como archivo. Usá una de las opciones del paso 2.
+- **Aviso de WebGL no disponible:** actualizá el navegador o activá la aceleración por hardware en su configuración.
+- **Va lento:** abrí la configuración (⚙️) y elegí la calidad gráfica **Baja**.
 
 ## Controles
 
@@ -227,7 +243,8 @@ Para agregar una tecnología nueva alcanza con sumar su ubicación en `js/data/r
 
 - `InstancedMesh` para árboles, rocas y cabañas (miles de objetos en pocas draw calls).
 - Una sola luz direccional con sombras **estáticas**: el mapa de sombras se dibuja una vez y se congela.
-- Resolución limitada a 1.5× y **ajuste automático** si el promedio cae por debajo de unos 45 fps.
+- **Tres niveles de calidad gráfica.** Baja (por defecto) dibuja directo y limita la resolución a 1.5×. Media suma sombras más finas y resplandor nocturno, y Alta suma oclusión ambiental. El post-procesado solo se crea si se elige Media o Alta.
+- **Ajuste automático de resolución** en todas las calidades si el promedio cae por debajo de unos 45 fps.
 - El render se **pausa** mientras el códice está abierto.
 - El hover se resuelve una vez por cuadro contra zonas de selección invisibles y simples.
 - Geometrías y materiales compartidos, y liberación de las geometrías temporales tras fusionarlas.
