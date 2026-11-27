@@ -1,0 +1,80 @@
+/* ---------- Tablet ---------- */
+@media (max-width: 1100px) {
+  .codex__frame { grid-template-columns: 260px 1fr; }
+  .controls-hint { display: none; }
+}
+
+@media (max-width: 900px) {
+  /* La lista de regiones pasa a ser desplegable */
+  .region-nav { width: auto; max-height: calc(100% - 180px); }
+  .region-nav__toggle { display: inline-flex; align-self: flex-start; background: var(--surface-hud); }
+  .region-nav__list { display: none; width: min(300px, calc(100vw - 2 * var(--hud-gap))); margin-top: var(--space-2); }
+  .region-nav.is-open .region-nav__list { display: block; }
+
+  /* Códice a pantalla completa con índice deslizable */
+  .codex {
+    width: 100%;
+    height: 100%;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: 0;
+  }
+
+  .codex__frame { grid-template-columns: 1fr; position: relative; }
+
+  .codex__sidebar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 2;
+    width: min(320px, 86vw);
+    box-shadow: 20px 0 50px rgb(0 0 0 / 0.5);
+    transform: translateX(-102%);
+    visibility: hidden;
+    transition: transform var(--dur-med) var(--ease-out), visibility var(--dur-med);
+  }
+
+  .codex.is-nav-open .codex__sidebar { transform: none; visibility: visible; }
+  .codex__menu { display: inline-grid; }
+  .codex__tech-nav-label { max-width: 9rem; }
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 640px) {
+  :root { --hud-gap: 0.6rem; }
+
+  .hud__brand { width: calc(100% - 2 * var(--hud-gap)); }
+  .region-nav { top: calc(var(--hud-gap) + 68px); }
+
+  /* Panel de región como hoja inferior */
+  .region-panel {
+    top: auto;
+    left: var(--hud-gap);
+    right: var(--hud-gap);
+    bottom: calc(var(--hud-gap) + 64px);
+    width: auto;
+    max-height: 45vh;
+    animation-name: sheet-up;
+  }
+
+  @keyframes sheet-up {
+    from { transform: translateY(24px); }
+    to { transform: none; }
+  }
+
+  .map-controls { left: var(--hud-gap); right: var(--hud-gap); justify-content: space-around; }
+  /* En móvil la barra ocupa el borde inferior: el crédito queda en la bienvenida y en la ayuda. */
+  .hud-credit { display: none; }
+
+  .codex__tech-nav-label { display: none; }
+  .codex__content { padding: var(--space-5) var(--space-4) var(--space-7); }
+  .pager { flex-direction: column; }
+  .pager__link { max-width: none; }
+  .keys > div { grid-template-columns: 1fr; gap: 0; }
+  .progress-summary { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .welcome__lead { font-size: var(--text-md); }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .region-panel { max-height: calc(100% - 2 * var(--hud-gap)); bottom: var(--hud-gap); }
+  .welcome__steps { display: none; }
+}

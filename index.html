@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Developer Kingdom — Roadmap Full Stack en 3D</title>
+  <meta name="description" content="Un reino medieval en 3D para recorrer el camino de aprendizaje de un desarrollador Full Stack, desde cero.">
+  <meta name="theme-color" content="#1c140e">
+  <link rel="icon" href="assets/icons/crest.svg" type="image/svg+xml">
+
+  <link rel="stylesheet" href="css/main.css">
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./js/vendor/three/three.module.js",
+        "three/addons/": "./js/vendor/three/addons/"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <!-- Mundo 3D -->
+  <main id="world" class="world" aria-label="Mapa 3D del reino">
+    <canvas id="world-canvas" class="world__canvas" tabindex="-1" aria-hidden="true"></canvas>
+    <div id="world-labels" class="world__labels" aria-hidden="true"></div>
+    <div id="world-tooltip" class="world-tooltip" role="status" aria-live="polite" hidden></div>
+  </main>
+
+  <!-- Pantalla de bienvenida -->
+  <section id="welcome" class="welcome" aria-labelledby="welcome-title">
+    <div class="welcome__vignette" aria-hidden="true"></div>
+    <div class="welcome__content">
+      <img class="welcome__crest" src="assets/icons/crest.svg" alt="" width="88" height="88">
+      <p class="welcome__eyebrow">Un roadmap Full Stack explorable</p>
+      <h1 id="welcome-title" class="welcome__title">The Developer Kingdom</h1>
+      <p class="welcome__lead">
+        Ocho regiones, un solo camino. Recorré el reino desde los cimientos de la informática
+        hasta la ciudadela Full Stack: cada edificio guarda el conocimiento de una tecnología,
+        con explicaciones, ejemplos de código y ejercicios.
+      </p>
+      <ol class="welcome__steps">
+        <li><span class="welcome__step-num">I</span> Explorá el mapa y descubrí las regiones.</li>
+        <li><span class="welcome__step-num">II</span> Elegí un edificio para abrir su códice.</li>
+        <li><span class="welcome__step-num">III</span> Marcá tu avance: el reino se ilumina con tu progreso.</li>
+      </ol>
+      <div class="welcome__actions">
+        <button id="welcome-start" class="btn btn--primary btn--lg" type="button" data-sound="none" disabled>
+          <span class="btn__label">Preparando el reino…</span>
+        </button>
+        <div class="welcome__loader" aria-hidden="true"><span id="welcome-loader-bar"></span></div>
+      </div>
+      <p id="welcome-error" class="welcome__error" role="alert" hidden></p>
+      <p class="welcome__credit">
+        Desarrollado por <strong>Santiago Montironi</strong>
+        <a class="btn btn--ghost btn--sm" href="https://santiago-montironi.vercel.app/" target="_blank" rel="noopener noreferrer" data-sound="none">
+          Ver portfolio <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg>
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <div id="hud" class="hud" hidden>
+    <header class="hud__brand">
+      <img src="assets/icons/crest.svg" alt="" width="36" height="36">
+      <div class="hud__brand-text">
+        <span class="hud__title">The Developer Kingdom</span>
+        <button id="progress-open" class="hud__progress" type="button" aria-haspopup="dialog" aria-controls="progress-panel">
+          <span class="meter" aria-hidden="true"><span id="hud-progress-fill" class="meter__fill"></span></span>
+          <span id="hud-progress-label" class="hud__progress-label">0% del reino</span>
+        </button>
+      </div>
+    </header>
+
+    <nav id="region-nav" class="region-nav" aria-label="Regiones del reino">
+      <button id="region-nav-toggle" class="region-nav__toggle btn btn--ghost" type="button" aria-expanded="false" aria-controls="region-nav-list">
+        <svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>
+        <span>Regiones</span>
+      </button>
+      <ol id="region-nav-list" class="region-nav__list"></ol>
+    </nav>
+
+    <aside id="region-panel" class="region-panel" aria-labelledby="region-panel-title" hidden>
+      <button class="icon-btn region-panel__close" type="button" data-action="close-region" aria-label="Cerrar panel de región">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <p id="region-panel-eyebrow" class="region-panel__eyebrow"></p>
+      <h2 id="region-panel-title" class="region-panel__title"></h2>
+      <p id="region-panel-subtitle" class="region-panel__subtitle"></p>
+      <div class="region-panel__progress">
+        <span class="meter" aria-hidden="true"><span id="region-panel-fill" class="meter__fill"></span></span>
+        <span id="region-panel-percent"></span>
+      </div>
+      <p id="region-panel-description" class="region-panel__description"></p>
+      <h3 class="region-panel__heading">Lugares de la región</h3>
+      <ul id="region-panel-list" class="location-list"></ul>
+    </aside>
+
+    <div class="map-controls" role="toolbar" aria-label="Controles de cámara">
+      <button class="icon-btn" type="button" data-camera="home" aria-label="Volver a la vista general" title="Vista general (H)">
+        <svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>
+      </button>
+      <button class="icon-btn" type="button" data-camera="zoom-in" aria-label="Acercar" title="Acercar (+)">
+        <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+      </button>
+      <button class="icon-btn" type="button" data-camera="zoom-out" aria-label="Alejar" title="Alejar (−)">
+        <svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg>
+      </button>
+      <button class="icon-btn" type="button" data-camera="rotate-left" aria-label="Rotar a la izquierda" title="Rotar (Q)">
+        <svg class="icon" aria-hidden="true"><use href="#i-rotate-left"/></svg>
+      </button>
+      <button class="icon-btn" type="button" data-camera="rotate-right" aria-label="Rotar a la derecha" title="Rotar (E)">
+        <svg class="icon" aria-hidden="true"><use href="#i-rotate-right"/></svg>
+      </button>
+      <button id="daynight-toggle" class="icon-btn daynight-toggle" type="button" aria-pressed="false" aria-label="Activar modo noche" title="Día / noche (N)">
+        <svg class="icon icon--sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon icon--moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button id="settings-open" class="icon-btn" type="button" aria-label="Configuración" aria-haspopup="dialog" aria-controls="settings-dialog" title="Configuración">
+        <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
+      </button>
+      <button id="help-open" class="icon-btn" type="button" aria-label="Ayuda y controles" aria-haspopup="dialog" aria-controls="help-dialog" title="Ayuda (?)">
+        <svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>
+      </button>
+    </div>
+
+    <a class="hud-credit" href="https://santiago-montironi.vercel.app/" target="_blank" rel="noopener noreferrer">
+      <span>Desarrollado por <strong>Santiago Montironi</strong></span>
+      <span class="hud-credit__cta">Ver portfolio <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></span>
+    </a>
+
+    <p id="controls-hint" class="controls-hint">
+      <span class="controls-hint--pointer">Arrastrá para moverte · Clic derecho para rotar · Rueda para zoom · Clic en un edificio para aprender</span>
+      <span class="controls-hint--touch">Un dedo para moverte · Dos dedos para rotar y hacer zoom · Tocá un edificio para aprender</span>
+    </p>
+  </div>
+
+  <!-- Códice (panel educativo) -->
+  <dialog id="codex" class="codex" aria-labelledby="codex-title">
+    <div class="codex__frame">
+      <aside class="codex__sidebar" aria-label="Índice del códice">
+        <div class="codex__identity">
+          <div id="codex-emblem" class="emblem emblem--lg" aria-hidden="true"></div>
+          <div>
+            <p id="codex-breadcrumb" class="codex__breadcrumb"></p>
+            <h2 id="codex-title" class="codex__title"></h2>
+          </div>
+        </div>
+        <div class="codex__progress">
+          <div class="codex__progress-row">
+            <span>Progreso</span>
+            <span id="codex-progress-label"></span>
+          </div>
+          <span class="meter" aria-hidden="true"><span id="codex-progress-fill" class="meter__fill"></span></span>
+        </div>
+        <nav id="codex-nav" class="codex__nav" aria-label="Secciones y conceptos"></nav>
+      </aside>
+
+      <div class="codex__main">
+        <header class="codex__topbar">
+          <button id="codex-menu" class="icon-btn codex__menu" type="button" aria-label="Mostrar índice" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+          </button>
+          <div class="codex__tech-nav">
+            <button id="codex-prev-tech" class="btn btn--ghost btn--sm" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+              <span class="codex__tech-nav-label"></span>
+            </button>
+            <button id="codex-next-tech" class="btn btn--ghost btn--sm" type="button">
+              <span class="codex__tech-nav-label"></span>
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </button>
+          </div>
+          <button id="codex-close" class="icon-btn" type="button" aria-label="Cerrar códice (Esc)">
+            <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+          </button>
+        </header>
+        <article id="codex-content" class="codex__content" tabindex="-1"></article>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Progreso -->
+  <dialog id="progress-panel" class="sheet sheet--wide" aria-labelledby="progress-title">
+    <div class="sheet__header">
+      <h2 id="progress-title" class="sheet__title">Tu travesía</h2>
+      <button class="icon-btn" type="button" data-close-dialog aria-label="Cerrar progreso">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div id="progress-body" class="sheet__body"></div>
+  </dialog>
+
+  <!-- Configuración -->
+  <dialog id="settings-dialog" class="sheet" aria-labelledby="settings-title">
+    <div class="sheet__header">
+      <h2 id="settings-title" class="sheet__title">Configuración</h2>
+      <button class="icon-btn" type="button" data-close-dialog aria-label="Cerrar configuración">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="sheet__body settings">
+      <div class="setting">
+        <svg class="icon setting__icon" aria-hidden="true"><use href="#i-music"/></svg>
+        <div class="setting__text">
+          <span id="setting-music-label" class="setting__title">Música de fondo</span>
+          <span class="setting__description">Una melodía medieval que se genera en tu navegador.</span>
+        </div>
+        <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="setting-music-label" data-setting="music" data-sound="toggle"></button>
+      </div>
+      <div class="setting">
+        <svg class="icon setting__icon" aria-hidden="true"><use href="#i-sound"/></svg>
+        <div class="setting__text">
+          <span id="setting-sfx-label" class="setting__title">Efectos de sonido</span>
+          <span class="setting__description">Sonidos al elegir edificios, navegar y completar tecnologías.</span>
+        </div>
+        <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="setting-sfx-label" data-setting="sfx" data-sound="toggle"></button>
+      </div>
+      <div class="setting">
+        <svg class="icon setting__icon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <div class="setting__text">
+          <span id="setting-night-label" class="setting__title">Modo noche</span>
+          <span class="setting__description">Cambia el reino entre el día y la noche. Atajo: tecla N.</span>
+        </div>
+        <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="setting-night-label" data-setting="night" data-sound="toggle"></button>
+      </div>
+      <p class="settings__note">Tus preferencias se guardan en este navegador.</p>
+    </div>
+  </dialog>
+
+  <!-- Ayuda -->
+  <dialog id="help-dialog" class="sheet" aria-labelledby="help-title">
+    <div class="sheet__header">
+      <h2 id="help-title" class="sheet__title">Cómo explorar el reino</h2>
+      <button class="icon-btn" type="button" data-close-dialog aria-label="Cerrar ayuda">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="sheet__body help">
+      <section>
+        <h3>Ratón y teclado</h3>
+        <dl class="keys">
+          <div><dt><kbd>Arrastrar</kbd></dt><dd>Desplazarse por el mapa</dd></div>
+          <div><dt><kbd>Clic derecho</kbd> + arrastrar</dt><dd>Rotar la cámara</dd></div>
+          <div><dt><kbd>Rueda</kbd></dt><dd>Acercar y alejar</dd></div>
+          <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / flechas</dt><dd>Desplazarse</dd></div>
+          <div><dt><kbd>Q</kbd> <kbd>E</kbd></dt><dd>Rotar</dd></div>
+          <div><dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Zoom</dd></div>
+          <div><dt><kbd>H</kbd></dt><dd>Volver a la vista general</dd></div>
+          <div><dt><kbd>N</kbd></dt><dd>Alternar entre día y noche</dd></div>
+          <div><dt><kbd>1</kbd> … <kbd>8</kbd></dt><dd>Viajar a una región</dd></div>
+          <div><dt><kbd>Esc</kbd></dt><dd>Cerrar paneles</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h3>Pantallas táctiles</h3>
+        <dl class="keys">
+          <div><dt>Un dedo</dt><dd>Desplazarse</dd></div>
+          <div><dt>Dos dedos</dt><dd>Rotar y hacer zoom</dd></div>
+          <div><dt>Tocar</dt><dd>Abrir un edificio</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h3>Leyenda</h3>
+        <ul class="legend">
+          <li><span class="status-dot" data-status="not-started"></span> Sin empezar: anillo de piedra</li>
+          <li><span class="status-dot" data-status="in-progress"></span> En progreso: anillo ámbar</li>
+          <li><span class="status-dot" data-status="completed"></span> Completado: anillo verde y faro encendido</li>
+          <li><span class="tag tag--optional">Alternativa</span> Tecnología opcional, fuera del camino principal</li>
+        </ul>
+        <p>También podés navegar sin usar el mapa: el panel <strong>Regiones</strong> lista todos los lugares y se puede recorrer con el teclado.</p>
+      </section>
+      <section class="help__credit">
+        <h3>Sobre el proyecto</h3>
+        <p>The Developer Kingdom fue diseñado y desarrollado por <strong>Santiago Montironi</strong>.</p>
+        <a class="btn btn--primary btn--sm" href="https://santiago-montironi.vercel.app/" target="_blank" rel="noopener noreferrer">
+          Ver portfolio <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg>
+        </a>
+      </section>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite" popover="manual"></div>
+
+  <noscript>
+    <p class="noscript">The Developer Kingdom necesita JavaScript y WebGL para mostrar el mundo 3D.</p>
+  </noscript>
+
+  <!-- Iconos -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-rotate-left" viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M4.5 15a8 8 0 1 0 1.9-8.4L4 10"/></symbol>
+    <symbol id="i-rotate-right" viewBox="0 0 24 24"><path d="M20 4v6h-6"/><path d="M19.5 15a8 8 0 1 1-1.9-8.4L20 10"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-hammer" viewBox="0 0 24 24"><path d="m14 6 4 4"/><path d="M4 20l9-9"/><path d="m12 5 3-2 6 6-2 3z"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-fly" viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></symbol>
+  </svg>
+</body>
+</html>

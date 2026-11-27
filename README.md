@@ -1,0 +1,275 @@
+# The Developer Kingdom
+
+**Un roadmap Full Stack convertido en un reino medieval 3D explorable.**
+
+The Developer Kingdom transforma el camino para convertirse en desarrollador Full Stack, desde cero, en una isla de fantasía construida con Three.js. Cada región es una etapa del aprendizaje y cada edificio guarda el conocimiento de una tecnología: explicaciones progresivas, ejemplos de código, ejercicios y un sistema de progreso que ilumina el mundo a medida que avanzás.
+
+![Vista general del reino](docs/screenshots/mapa.png)
+
+## Contenido
+
+- [En pocas palabras](#en-pocas-palabras)
+- [Funcionalidades](#funcionalidades)
+- [Tecnologías](#tecnologías)
+- [Desarrollo con IA](#desarrollo-con-ia)
+- [Capturas](#capturas)
+- [Cómo ejecutarlo](#cómo-ejecutarlo)
+- [Controles](#controles)
+- [Las ocho regiones](#las-ocho-regiones)
+- [Arquitectura](#arquitectura)
+- [Decisiones técnicas](#decisiones-técnicas)
+- [Rendimiento](#rendimiento)
+- [Accesibilidad](#accesibilidad)
+- [Verificación](#verificación)
+- [Créditos y licencias](#créditos-y-licencias)
+- [Autor](#autor)
+
+## En pocas palabras
+
+| | |
+|---|---|
+| 🗺️ **Explorar** | Un mundo 3D real con 8 regiones y 39 edificios que representan tecnologías y proyectos. |
+| 📖 **Aprender** | Un códice por lugar: explicaciones desde cero, ejemplos de código, ejercicios y proyectos integradores. |
+| 🏆 **Progresar** | El avance se guarda en el navegador y se ve en el mapa: faros, caminos dorados y regiones conquistadas. |
+| 🌙 **Ambientar** | Ciclo día/noche, música medieval generativa y efectos de sonido, todo configurable. |
+| 📱 **Usar en cualquier lado** | Escritorio, tablet y móvil, con teclado, ratón o pantalla táctil. |
+
+## Funcionalidades
+
+- **Mundo 3D real y procedural.** Isla con relieve, montañas nevadas, río con puentes, lago, bahía, bosques instanciados, aldeas, nubes y partículas. Todo se genera en el navegador con un generador determinista: no se descarga ningún modelo.
+- **39 lugares interactivos** distribuidos en 8 regiones, cada uno con un edificio propio (castillo, biblioteca, molino, faro, puerto con barco vikingo, mina, templo, ciudadela…) y el **logo oficial** de su tecnología.
+- **Selección en la escena 3D** mediante raycasting: hover con tooltip, resaltado del edificio y clic o toque para abrir su códice.
+- **Cámara tipo mapa**: desplazamiento, rotación, zoom hacia el cursor, transiciones suaves entre regiones y lugares, vista general y límites para no perderse.
+- **Códice educativo**: un panel amplio con índice de conceptos, contenido progresivo, bloques de código con resaltado de sintaxis y botón de copiar, ejercicios por nivel y navegación entre tecnologías relacionadas sin cerrar el panel.
+- **198 conceptos, 110 ejercicios y 7 proyectos integradores** de dificultad creciente, escritos para personas que empiezan desde cero.
+- **Progreso persistente** en LocalStorage, por concepto, tecnología, región y total. El mundo lo refleja: anillos de estado, insignias en los emblemas, faros de luz, caminos dorados y monumentos de región.
+- **Ciclo día/noche** con transición suave: cielo estrellado con luna, ventanas que se encienden, luciérnagas y una música más pausada de noche.
+- **Sonido sintetizado** con Web Audio API: música de fondo generativa de inspiración medieval y efectos al elegir edificios, navegar, abrir el códice y completar tecnologías. No usa archivos de audio.
+- **Configuración** (ícono de engranaje) para activar o desactivar la música, los efectos y el modo noche, guardada en el navegador.
+- **Navegación alternativa sin mapa**: el panel de regiones lista todos los lugares y se puede recorrer con el teclado.
+- **Responsive**: el códice pasa a pantalla completa con índice deslizable en móviles, el panel de región se vuelve una hoja inferior y los controles se adaptan al tacto.
+
+## Tecnologías
+
+| Área | Tecnologías |
+|---|---|
+| Base | HTML5 semántico, CSS3 (variables, Grid, Flexbox, media queries), JavaScript ES2022+ con módulos nativos |
+| 3D | [Three.js](https://threejs.org) r187 sobre WebGL 2: geometrías procedurales, `InstancedMesh`, sombras, shaders propios (cielo, estrellas y luna), sprites con `CanvasTexture`, `MapControls`, raycasting |
+| Audio | Web Audio API: osciladores, filtros, envolventes y reverberación por convolución, sin archivos de audio |
+| Persistencia | LocalStorage, con validación de los datos guardados |
+| Interfaz | `<dialog>` nativo, Popover API para notificaciones, SVG inline para íconos |
+| Recursos | Logos oficiales de [devicon](https://devicon.dev), fuentes Cinzel, Alegreya Sans y JetBrains Mono (locales) |
+| Verificación | Chrome headless con WebGL controlado por scripts, y validación del contenido con Node.js |
+
+Sin frameworks, sin bundler y sin dependencias de npm en tiempo de ejecución, tal como exigen las reglas del proyecto (`.claude/rules.md`).
+
+## Desarrollo con IA
+
+El proyecto se desarrolló con **[Claude Code](https://claude.com/claude-code)**, el agente de programación de Anthropic, siguiendo la metodología **Spec Driven Development (SDD)**: primero se escriben las especificaciones y después el código se implementa a partir de ellas. Las especificaciones son la fuente de verdad del proyecto, no la conversación con la IA.
+
+Las especificaciones viven en el repositorio y definen el qué, el cómo y los límites:
+
+- `.claude/context.md`: propósito, público y filosofía educativa (el **qué** y el **por qué**).
+- `.claude/spec.md`: stack, arquitectura, estructura de carpetas y skills a utilizar (el **cómo**).
+- `.claude/rules.md`: reglas de código, rendimiento, accesibilidad, alcance y verificación (los **límites** y los criterios de aceptación).
+
+`CLAUDE.md` obliga al agente a leer los tres documentos antes de trabajar. El flujo fue:
+
+1. **Especificar.** Se redactaron el contexto, la especificación técnica y las reglas antes de escribir código.
+2. **Implementar por etapas.** El desarrollo siguió las etapas definidas (base, mundo 3D, regiones, interacción, experiencia educativa, progreso, optimización y documentación), tomando cada decisión a la luz del spec.
+3. **Verificar contra el spec.** Cada funcionalidad se probó en el navegador según los criterios de `rules.md`, sin dar nada por terminado solo por tener interfaz visual.
+4. **Mantener el spec vivo.** Cuando una decisión cambió la estructura (Three.js como copia local, contenido dividido por región, audio sintetizado, skills nuevas), primero se actualizó `spec.md` y después se implementó.
+
+### Skills utilizadas
+
+Las *skills* son paquetes de instrucciones especializadas que el agente consulta antes de trabajar en un área concreta.
+
+| Skill | Para qué se usó |
+|---|---|
+| **threejs-fundamentals** | Estructura del render: import map con `three/addons/`, `setAnimationLoop`, `Timer` en lugar del `Clock` obsoleto y espacio de color. |
+| **threejs-performance** | Sombras estáticas congeladas, instancing de vegetación, límite de resolución y evitar desactivar el *frustum culling*. |
+| **threejs-interaction** | Raycasting contra zonas de selección invisibles, `MapControls` con amortiguación y eventos de puntero unificados para ratón y tacto. |
+| **threejs-lighting** | Configuración de la luz direccional y sus sombras (`PCFShadowMap`, cámara de sombras ajustada a la isla). |
+| **Anatomy** | Sus scripts de Chrome headless (`drive.mjs`) se usaron para toda la verificación en navegador: clics reales sobre el canvas, capturas, consola y pruebas de rendimiento. |
+| **UX/UI Pro Max** | Se consultó para el sistema de diseño. Su paleta sugerida (azul genérico tipo SaaS) se descartó por no encajar con la ambientación, pero se aplicó su checklist: contraste, foco visible, objetivos táctiles de 44 px y `prefers-reduced-motion`. |
+
+### Skills evaluadas y no utilizadas
+
+| Skill | Motivo |
+|---|---|
+| **Scroll-World** | Genera mundos con video pre-renderizado que avanza con el scroll; las reglas exigen un mundo 3D real e interactivo. |
+| **Lemo Opuscar** | Produce cortos animados en código; no aporta a una aplicación interactiva. |
+| **threejs-loaders** y **threejs-asset-pipeline** | El mundo es procedural: no hay modelos GLTF ni texturas que cargar. |
+| **threejs-postprocessing** | Se priorizó el rendimiento en equipos de gama media. |
+| **threejs-react-three-fiber** | Depende de React, prohibido por las reglas del proyecto. |
+
+### Pendiente
+
+Las figuras isométricas explicativas con la skill **Anatomy** (por ejemplo, cliente-servidor o el Event Loop). El códice ya admite figuras (`{ figure }` en el contenido), pero todavía no se construyó ninguna.
+
+## Capturas
+
+| Bienvenida | Región |
+|---|---|
+| ![Pantalla de bienvenida](docs/screenshots/bienvenida.png) | ![The Web Village con progreso](docs/screenshots/region.png) |
+
+| Códice | Progreso |
+|---|---|
+| ![Códice con un concepto de CSS](docs/screenshots/codice.png) | ![Panel de progreso](docs/screenshots/progreso.png) |
+
+## Cómo ejecutarlo
+
+El proyecto usa HTML, CSS y JavaScript sin bundler ni dependencias que instalar. Como usa ES modules, tiene que servirse por HTTP (no funciona abriendo `index.html` con doble clic).
+
+Con Python:
+
+```bash
+python -m http.server 5173
+```
+
+O con Node.js:
+
+```bash
+npx serve .
+```
+
+Después abrí `http://localhost:5173` (o la URL que indique `serve`).
+
+**Requisitos:** un navegador moderno con WebGL 2 (Chrome, Edge, Firefox o Safari actualizados).
+
+### Publicarlo
+
+Al ser un sitio estático, se puede publicar tal cual en GitHub Pages, Netlify, Vercel o Cloudflare Pages, sin paso de build.
+
+## Controles
+
+| Acción | Ratón y teclado | Pantalla táctil |
+|---|---|---|
+| Desplazarse | Arrastrar · `W` `A` `S` `D` / flechas | Un dedo |
+| Rotar | Clic derecho + arrastrar · `Q` `E` | Dos dedos |
+| Zoom | Rueda · `+` `−` | Pellizcar |
+| Abrir un lugar | Clic en el edificio | Tocar el edificio |
+| Vista general | `H` o botón de inicio | Botón de inicio |
+| Día / noche | `N` o botón de sol/luna | Botón de sol/luna |
+| Música y efectos | Botón de configuración | Botón de configuración |
+| Viajar a una región | `1` … `8` o panel de regiones | Panel de regiones |
+| Ayuda | `?` | Botón de ayuda |
+| Cerrar paneles | `Esc` | Botón de cerrar |
+
+## Las ocho regiones
+
+| # | Región | Contenido |
+|---|---|---|
+| I | **The Foundations** | Cómo funciona una computadora, Internet y la Web, terminal y CLI, Git y GitHub, lógica de programación, estructuras de datos |
+| II | **The Web Village** | HTML, CSS, JavaScript, DOM y eventos, JavaScript asíncrono |
+| III | **The Frontend Kingdom** | React, aplicaciones con React (routing, formularios, TanStack Query, estado, arquitectura, testing), TypeScript · Angular y Vue como alternativas |
+| IV | **The Backend Lands** | Fundamentos de APIs, Node.js, Express |
+| V | **The Database Realm** | Relacional vs NoSQL, SQL y PostgreSQL, MongoDB, ORM y Prisma |
+| VI | **The Development Mountains** | Organización del código, testing, Docker, CI/CD y flujos con Git, performance |
+| VII | **The Deployment Kingdom** | Hosting, build y deploy, Linux básico, dominios, DNS y HTTPS, producción y mantenimiento |
+| VIII | **The Full Stack Citadel** | Landing page, aplicación CRUD, API REST, dashboard, sistema de gestión, Full Stack con base de datos, proyecto final integrador |
+
+Las tecnologías opcionales (Angular y Vue) se marcan como alternativas y no cuentan para el progreso del camino principal.
+
+## Arquitectura
+
+La aplicación está dividida en cuatro áreas independientes, tal como define la especificación del proyecto:
+
+```text
+index.html
+css/                     estilos por responsabilidad (variables, componentes, mundo, interfaz, códice, responsive)
+js/
+├── main.js              punto de entrada: conecta datos, progreso, interfaz y mundo
+├── world/               mundo 3D (Three.js)
+│   ├── world-manager.js   construye la escena y expone una API pequeña a la interfaz
+│   ├── renderer.js        renderer WebGL y control adaptativo de resolución
+│   ├── scene.js           escena y niebla
+│   ├── camera.js          cámara y transiciones suaves
+│   ├── controls.js        MapControls + teclado
+│   ├── terrain.js         relieve procedural, río, lago, bahía y explanadas
+│   ├── environment.js     luces, cielo, agua, nubes, partículas, vegetación y aldeas
+│   ├── paths.js           caminos, puentes e iluminación por progreso
+│   ├── buildings.js       edificios procedurales fusionados en una sola malla
+│   ├── regions.js         sitios interactivos, monumentos y etiquetas
+│   ├── day-night.js       transición entre los ambientes de día y de noche
+│   └── interactions.js    raycasting, hover y selección
+├── learning/            sistema educativo
+│   ├── roadmap.js         acceso de solo lectura a regiones, tecnologías y conceptos
+│   ├── learning-modal.js  el códice
+│   ├── content-renderer.js
+│   ├── concepts-navigation.js
+│   └── code-blocks.js     resaltado de sintaxis y copiado
+├── audio/               música generativa y efectos sintetizados (Web Audio API)
+├── progress/            progreso con LocalStorage (validado al leer)
+├── interface/           bienvenida, HUD, regiones, progreso, notificaciones
+├── data/                datos puros, sin lógica de renderizado
+│   ├── regions.js         regiones y ubicación de cada lugar en el mapa
+│   ├── technologies.js    índice del contenido
+│   ├── projects.js        proyectos de la ciudadela
+│   └── content/           contenido educativo, un archivo por región
+├── utils/
+└── vendor/three/        copia local de Three.js (r187)
+assets/                  logos oficiales, fuentes e íconos
+```
+
+Para agregar una tecnología nueva alcanza con sumar su ubicación en `js/data/regions.js` y su contenido en el archivo de su región: el mundo, el códice y el progreso la incorporan automáticamente.
+
+## Decisiones técnicas
+
+- **Sin frameworks ni bundler.** El stack obligatorio es HTML, CSS y JavaScript vanilla. Three.js se incluye como copia local y se resuelve con un import map, así el proyecto funciona sin conexión y con la versión fijada.
+- **Mundo procedural en lugar de modelos GLTF.** El terreno, los edificios y la vegetación se generan con geometrías de Three.js y ruido determinista. Esto evita descargar megabytes de modelos, mantiene una estética low-poly coherente y permite que el mundo se adapte a los datos.
+- **Edificios fusionados con color por vértice.** Cada edificio se arma con piezas simples (cajas, cilindros, conos, prismas) que se fusionan en una sola geometría con un solo material: una draw call por edificio.
+- **Emblemas como texturas de canvas.** Los logos SVG se dibujan en un canvas junto con el anillo e insignia de estado, y se usan como sprites que siempre miran a la cámara.
+- **Progreso derivado.** Una tecnología se completa sola cuando se completan todos sus conceptos, y marcarla como completa marca sus conceptos. Así nunca hay estados contradictorios.
+- **Audio sin archivos.** La música y los efectos se sintetizan con osciladores, filtros y una reverberación generada. El contexto de audio se crea con el clic en "Entrar al reino", como exigen los navegadores, y se suspende cuando la pestaña no está visible.
+- **Noche sin recalcular sombras.** La luna ocupa la misma dirección que el sol, así el mapa de sombras estático sigue siendo válido; las ventanas comparten un único material cuyo brillo cambia con el ambiente.
+- **Datos separados del renderizado.** El contenido educativo es una estructura de datos (bloques de párrafo, código, listas, tablas, avisos) que el renderizador convierte en HTML.
+
+## Rendimiento
+
+- `InstancedMesh` para árboles, rocas y cabañas (miles de objetos en pocas draw calls).
+- Una sola luz direccional con sombras **estáticas**: el mapa de sombras se dibuja una vez y se congela.
+- Resolución limitada a 1.5× y **ajuste automático** si el promedio cae por debajo de unos 45 fps.
+- El render se **pausa** mientras el códice está abierto.
+- El hover se resuelve una vez por cuadro contra zonas de selección invisibles y simples.
+- Geometrías y materiales compartidos, y liberación de las geometrías temporales tras fusionarlas.
+- Sin `backdrop-filter` sobre el canvas: el desenfoque se recalcularía en cada cuadro.
+
+## Accesibilidad
+
+- HTML semántico, `lang="es"`, títulos jerárquicos y etiquetas en todos los controles.
+- Diálogos nativos (`<dialog>`) con cierre por `Esc` y botón visible; el foco vuelve al elemento de origen.
+- Foco visible en todos los elementos interactivos y navegación completa por teclado en paneles.
+- Los estados de aprendizaje no dependen solo del color: siempre van con texto o ícono.
+- Navegación alternativa al mapa 3D desde el panel de regiones.
+- `prefers-reduced-motion` desactiva animaciones y transiciones de cámara.
+- Contraste alto en la lectura: tinta oscura sobre pergamino.
+
+## Verificación
+
+Lo siguiente se verificó en Chrome (headless, con WebGL) a 1440×900 y 390×844:
+
+- Carga sin errores de consola, renderizado del mundo completo y de las 8 regiones.
+- Selección de edificios con clic real sobre el canvas (raycasting) y apertura del códice.
+- Navegación entre conceptos, ejercicios y tecnologías, y botón de copiar código.
+- Cambios de estado de conceptos y tecnologías, actualización inmediata del HUD, del panel de regiones y del mundo.
+- Persistencia al recargar y descarte de datos inválidos guardados en LocalStorage.
+- Atajos de teclado (`H`, `N`, `1`–`8`, `Esc`).
+- Modo noche, configuración de sonido y persistencia de preferencias al recargar; el audio se inicia con el clic de entrada y la música deja de generar notas al desactivarla.
+- Diseño móvil: códice a pantalla completa, índice deslizable y sin desbordamiento horizontal.
+- Validación automática del contenido: todas las referencias entre tecnologías existen y los 243 bloques de código se resaltan sin perder texto.
+
+## Créditos y licencias
+
+- [Three.js](https://threejs.org) — MIT (`js/vendor/three/LICENSE`).
+- Logos de tecnologías: [devicon](https://devicon.dev) — MIT (`assets/logos/LICENSE-devicon`). Las marcas pertenecen a sus respectivos dueños.
+- Fuentes: [Cinzel](https://github.com/NDISCOVER/Cinzel), [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) y [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) — SIL Open Font License (`assets/fonts/`).
+- Escudo, edificios, terreno y diseño de interfaz: originales de este proyecto.
+
+## Autor
+
+Desarrollado por **Santiago Montironi**.
+
+<a href="https://santiago-montironi.vercel.app/" target="_blank" rel="noopener noreferrer">
+  <img src="https://img.shields.io/badge/Ver_portfolio-c9a24a?style=for-the-badge&logoColor=white" alt="Ver portfolio de Santiago Montironi">
+</a>

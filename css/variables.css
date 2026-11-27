@@ -1,0 +1,77 @@
+:root {
+  /* Madera y cuero */
+  --wood-950: #120d09;
+  --wood-900: #1c140e;
+  --wood-800: #2a1e15;
+  --wood-700: #3a2a1d;
+  --wood-600: #4d3826;
+  --wood-500: #6b4f36;
+
+  /* Metal */
+  --brass-600: #a9832f;
+  --brass-500: #c9a24a;
+  --brass-300: #e6c77a;
+  --iron-500: #6d6a63;
+
+  /* Pergamino y tinta */
+  --parchment-50: #fbf6ea;
+  --parchment-100: #f4ebd6;
+  --parchment-200: #e9dbbb;
+  --parchment-300: #d8c49b;
+  --ink-900: #22180f;
+  --ink-700: #3d2e20;
+  --ink-500: #6a5843;
+
+  /* Naturaleza */
+  --moss-500: #6f8f4e;
+  --river-500: #3f7f8c;
+
+  /* Estados de aprendizaje (siempre acompañados de icono o texto) */
+  --status-not-started: #a29d92;
+  --status-in-progress: #e09a3a;
+  --status-completed: #7bb661;
+
+  /* Superficies */
+  --surface-hud: rgb(28 20 14 / 0.93);
+  --surface-hud-solid: #1c140e;
+  --surface-line: rgb(201 162 74 / 0.28);
+  --text-on-dark: #efe4cc;
+  --text-on-dark-muted: #c4b597;
+
+  /* Tipografía */
+  --font-display: "Cinzel", "Trajan Pro", Georgia, serif;
+  --font-body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 2.25rem;
+  --text-hero: clamp(2.4rem, 6vw, 4.6rem);
+
+  /* Espaciado */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Forma y profundidad */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-panel: 0 18px 50px rgb(0 0 0 / 0.45), 0 2px 0 rgb(255 255 255 / 0.04) inset;
+  --ring-focus: 0 0 0 3px var(--wood-900), 0 0 0 5px var(--brass-300);
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 260ms;
+  --dur-slow: 600ms;
+
+  --hud-gap: clamp(0.75rem, 2vw, 1.25rem);
+}
