@@ -8,12 +8,12 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 const MIN_PIXEL_RATIO = 0.75;
 
 // Baja es el render directo original. Media suma sombras más finas y resplandor (ventanas, antorchas,
-// cristales y luciérnagas de noche). Alta agrega oclusión ambiental y la resolución nativa de la pantalla;
-// el agua reflectante, el césped 3D y el terreno detallado de alta los activa world-manager.js.
+// cristales y luciérnagas de noche). Alta agrega oclusión ambiental, sombras aún más nítidas y más resolución.
+// El detalle del mundo (agua, césped, vegetación, fauna, terreno) lo ajusta cada módulo desde world-manager.js.
 const QUALITY_PRESETS = {
   low: { maxPixelRatio: 1.5, shadowSize: 2048, shadowRadius: 1, bloom: false, ambientOcclusion: false },
-  medium: { maxPixelRatio: 2, shadowSize: 4096, shadowRadius: 2, bloom: true, ambientOcclusion: false },
-  high: { maxPixelRatio: 2.5, shadowSize: 4096, shadowRadius: 2, bloom: true, ambientOcclusion: true },
+  medium: { maxPixelRatio: 2, shadowSize: 4096, shadowRadius: 1.5, bloom: true, ambientOcclusion: false },
+  high: { maxPixelRatio: 3, shadowSize: 6144, shadowRadius: 1.5, bloom: true, ambientOcclusion: true },
 };
 
 // Solo brilla lo que supera el blanco, así los emblemas (blancos, sin iluminar) quedan fuera. Con resplandor
@@ -72,7 +72,7 @@ export function createRenderPipeline({ renderer, scene, camera, sun }) {
     const target = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, samples: 4 });
     const composer = new EffectComposer(renderer, target);
     const ambientOcclusion = new OpaqueGTAOPass(scene, camera, width, height);
-    ambientOcclusion.updateGtaoMaterial({ radius: 4, thickness: 4, distanceFallOff: 1, scale: 1.2, samples: 16 });
+    ambientOcclusion.updateGtaoMaterial({ radius: 4, thickness: 4, distanceFallOff: 1, scale: 1.2, samples: 24 });
     ambientOcclusion.blendIntensity = 0.85;
     const bloom = new UnrealBloomPass(new THREE.Vector2(width, height), BLOOM.dayStrength, BLOOM.radius, BLOOM.threshold);
     composer.addPass(new RenderPass(scene, camera));
@@ -96,8 +96,9 @@ export function createRenderPipeline({ renderer, scene, camera, sun }) {
     setQuality(level) {
       preset = QUALITY_PRESETS[level] ?? QUALITY_PRESETS.low;
 
-      if (sun.shadow.mapSize.x !== preset.shadowSize) {
-        sun.shadow.mapSize.set(preset.shadowSize, preset.shadowSize);
+      const shadowSize = Math.min(preset.shadowSize, renderer.capabilities.maxTextureSize);
+      if (sun.shadow.mapSize.x !== shadowSize) {
+        sun.shadow.mapSize.set(shadowSize, shadowSize);
         sun.shadow.map?.dispose();
         sun.shadow.map = null;
       }

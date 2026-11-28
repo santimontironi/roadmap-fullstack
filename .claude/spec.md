@@ -78,18 +78,6 @@ Ubicadas en `~/.agents/skills/`. Antes de implementar cada parte del mundo 3D, l
 
 **No utilizar `threejs-react-three-fiber`**: depende de React, que está prohibido por `rules.md`.
 
-### Anatomy
-
-Ubicada en `~/.agents/skills/anatomy`. Construye figuras SVG isométricas, detalladas e interactivas que explican un concepto técnico como un objeto físico real (la máquina *es* la explicación).
-
-Utilizar para las **figuras explicativas del panel educativo** en conceptos donde una ilustración aporta comprensión real (por ejemplo: cliente-servidor, Event Loop, Box Model, contenedores Docker, pipeline de CI/CD).
-
-- Las figuras se generan en tiempo de desarrollo con un script Node (`build.mjs`) usando el kit de la skill (`kit/iso-kit.mjs`), siguiendo el camino "Standalone / non-React" de su `SKILL.md`.
-- El resultado (SVG estático, o HTML con su script de movimiento) se guarda en `assets/figures/` y el panel educativo lo referencia desde los datos del concepto (`figure`). La app no depende de Node en tiempo de ejecución.
-- Cumplir el workflow de la skill: tamaño "Figure" (40–80 piezas), verdad primero, objeto real, lista de piezas, verificación con sus scripts.
-- Mantener la paleta del proyecto (tonos pergamino/tinta) adaptando el tema claro u oscuro del kit.
-- Una figura es opcional por concepto: si no existe, el panel se renderiza igual sin ella.
-
 Las herramientas no deben reemplazar las decisiones arquitectónicas, el código funcional ni la verificación del resultado.
 
 ## 4. Arquitectura general
@@ -181,7 +169,9 @@ the-developer-kingdom/
 │   │   ├── controls.js
 │   │   ├── terrain.js
 │   │   ├── environment.js
-│   │   ├── grass.js           # césped 3D instanciado (solo calidad alta)
+│   │   ├── grass.js           # césped 3D instanciado y flores (media y alta)
+│   │   ├── foliage.js         # árboles, arbustos y rocas detallados (media y alta)
+│   │   ├── fauna.js           # aves (media y alta) y mariposas (alta)
 │   │   ├── buildings.js
 │   │   ├── paths.js
 │   │   ├── regions.js
@@ -254,7 +244,6 @@ the-developer-kingdom/
 │   │   ├── databases/
 │   │   └── tools/
 │   │
-│   ├── figures/       # figuras isométricas generadas con Anatomy
 │   ├── icons/
 │   ├── fonts/
 │   └── audio/
@@ -268,12 +257,13 @@ the-developer-kingdom/
 - **Los logos oficiales** provienen de [devicon](https://devicon.dev) (licencia MIT, incluida en `assets/logos/LICENSE-devicon`).
 - Las carpetas de `assets/` sin contenido (modelos, texturas, audio) se crean recién cuando se incorpore un recurso real. El mundo se construye de forma procedural con geometrías de Three.js.
 - La aplicación usa ES modules, por lo que debe servirse por HTTP (no funciona abriendo `index.html` con `file://`).
-- `docs/screenshots/` contiene las capturas que usa el README (no las carga la aplicación).
+- `docs/screenshots/` contiene las capturas que usa el README (no las carga la aplicación) y `social-preview.png` (1200×630), la imagen de vista previa que declaran las etiquetas Open Graph de `index.html` mediante una URL absoluta del repositorio.
 - El audio (música y efectos) se sintetiza con Web Audio API en `js/audio/`: no hay archivos en `assets/audio/`. Las preferencias de sonido y ambiente se guardan en LocalStorage con una clave propia, separada del progreso.
 - `js/world/day-night.js` controla el ciclo día/noche; `js/interface/settings-panel.js` el diálogo de configuración.
-- **Calidad gráfica** (diálogo de configuración, se guarda con las demás preferencias; por defecto `low`). La define `js/world/renderer.js`:
-  - **Baja:** render directo, sombras 2048 px, resolución hasta 1.5×.
-  - **Media:** sombras 4096 px y resplandor (`UnrealBloomPass`) que de noche hace brillar las ventanas; resolución hasta 2×.
-  - **Alta:** suma oclusión ambiental (`GTAOPass`, solo con geometría opaca) y resolución hasta 2.5×. Además (desde `world-manager.js`): agua con reflejos reales de la isla y oleaje animado (addon `Water`), césped 3D instanciado que se mece con el viento y se desvanece con la distancia (`grass.js`, en una capa que el reflejo y los rayos de selección no ven), y terreno con sombreado suave y textura de detalle procedural.
+- **Calidad gráfica** (diálogo de configuración, se guarda con las demás preferencias; por defecto `low`). `js/world/renderer.js` define resolución, sombras y post-procesado; cada módulo del mundo ajusta su detalle con `setQuality(level)` desde `world-manager.js`. Alta debe verse aproximadamente un 40% mejor que media, sin un salto excesivo entre ambas.
+  - **Baja:** render directo, facetas, sombras 2048 px, resolución hasta 1.5×, agua simple y vegetación low-poly.
+  - **Media:** sombras 4096 px, resplandor nocturno (`UnrealBloomPass`), resolución hasta 2×, agua reflectante (addon `Water`, reflejo 512 px), césped 3D cerca de la cámara (`grass.js`), vegetación detallada con texturas y viento (`foliage.js`), terreno suave con textura de detalle, nubes suaves y bandadas de aves (`fauna.js`).
+  - **Alta:** todo lo de media más oclusión ambiental (`GTAOPass`, solo geometría opaca), sombras 6144 px, resolución hasta 3×, reflejo del agua a 1536 px, césped visible en toda la isla con flores silvestres, relieve fino en el terreno, arena mojada y espuma animada en la orilla, y mariposas en las praderas.
+  - El césped vive en una capa que el reflejo del agua y los rayos de selección no ven. La vegetación detallada reutiliza las posiciones de la simple.
   - El post-procesado se crea recién al elegir media o alta. El regulador de cuadros sigue bajando la resolución si los fps caen.
   - Los pases de post-procesado de Three.js están copiados en `js/vendor/three/addons/` (`postprocessing/`, `shaders/`, `math/`, `objects/Water.js`).

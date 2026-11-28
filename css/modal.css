@@ -355,6 +355,3 @@
 
 .btn--ink { justify-self: start; color: var(--ink-900); border-color: rgb(61 46 32 / 0.3); background: rgb(255 255 255 / 0.4); }
 .btn--ink:hover:not(:disabled) { background: var(--parchment-50); border-color: var(--brass-600); }
-
-.doc-figure { margin: var(--space-5) 0; }
-.doc-figure img { width: 100%; height: auto; border-radius: var(--radius-md); }

@@ -18,6 +18,7 @@ The Developer Kingdom transforma el camino para convertirse en desarrollador Ful
 - [Las ocho regiones](#las-ocho-regiones)
 - [Arquitectura](#arquitectura)
 - [Decisiones técnicas](#decisiones-técnicas)
+- [Desafíos técnicos](#desafíos-técnicos)
 - [Rendimiento](#rendimiento)
 - [Accesibilidad](#accesibilidad)
 - [Verificación](#verificación)
@@ -36,7 +37,9 @@ The Developer Kingdom transforma el camino para convertirse en desarrollador Ful
 
 ## Funcionalidades
 
-- **Mundo 3D real y procedural.** Isla con relieve, montañas nevadas, río con puentes, lago, bahía, bosques instanciados, aldeas, nubes y partículas. Todo se genera en el navegador con un generador determinista: no se descarga ningún modelo.
+- **Mundo 3D real y procedural.** Isla con relieve, montañas nevadas, río con puentes, lago, bahía, bosques instanciados, aldeas, nubes y partículas. Todo se genera en el navegador con un generador determinista: no se descarga ningún modelo ni textura.
+- **Un mundo vivo.** Agua con reflejos reales de la isla y oleaje, césped 3D y copas de árboles que se mecen con el viento, flores silvestres, espuma que va y viene en la orilla, aves que planean en círculos y mariposas sobre las praderas.
+- **Tres calidades gráficas.** Baja (por defecto, liviana para cualquier equipo), Media y Alta, con sombras más nítidas, resplandor nocturno, oclusión ambiental, vegetación detallada con texturas y un regulador que baja la resolución si los fps caen.
 - **39 lugares interactivos** distribuidos en 8 regiones, cada uno con un edificio propio (castillo, biblioteca, molino, faro, puerto con barco vikingo, mina, templo, ciudadela…) y el **logo oficial** de su tecnología.
 - **Selección en la escena 3D** mediante raycasting: hover con tooltip, resaltado del edificio y clic o toque para abrir su códice.
 - **Cámara tipo mapa**: desplazamiento, rotación, zoom hacia el cursor, transiciones suaves entre regiones y lugares, vista general y límites para no perderse.
@@ -45,7 +48,7 @@ The Developer Kingdom transforma el camino para convertirse en desarrollador Ful
 - **Progreso persistente** en LocalStorage, por concepto, tecnología, región y total. El mundo lo refleja: anillos de estado, insignias en los emblemas, faros de luz, caminos dorados y monumentos de región.
 - **Ciclo día/noche** con transición suave: cielo estrellado con luna, ventanas que se encienden, luciérnagas y una música más pausada de noche.
 - **Sonido sintetizado** con Web Audio API: un tema épico medieval con tambores de guerra, bajo galopante, cuerdas, metales y violín y efectos al elegir edificios, navegar, abrir el códice y completar tecnologías. No usa archivos de audio.
-- **Configuración** (ícono de engranaje) para activar o desactivar la música, los efectos y el modo noche, guardada en el navegador.
+- **Configuración** (ícono de engranaje) para activar o desactivar la música, los efectos y el modo noche, y elegir la calidad gráfica, guardada en el navegador.
 - **Navegación alternativa sin mapa**: el panel de regiones lista todos los lugares y se puede recorrer con el teclado.
 - **Responsive**: el códice pasa a pantalla completa con índice deslizable en móviles, el panel de región se vuelve una hoja inferior y los controles se adaptan al tacto.
 
@@ -54,8 +57,8 @@ The Developer Kingdom transforma el camino para convertirse en desarrollador Ful
 | Área | Tecnologías |
 |---|---|
 | Base | HTML5 semántico, CSS3 (variables, Grid, Flexbox, media queries), JavaScript ES2022+ con módulos nativos |
-| 3D | [Three.js](https://threejs.org) r187 sobre WebGL 2: geometrías procedurales, `InstancedMesh`, sombras, shaders propios (cielo, estrellas y luna), sprites con `CanvasTexture`, `MapControls`, raycasting |
-| Audio | Web Audio API: osciladores, filtros, envolventes y reverberación por convolución, sin archivos de audio |
+| 3D | [Three.js](https://threejs.org) r187 sobre WebGL 2: geometrías procedurales, `InstancedMesh`, sombras, shaders propios (cielo, estrellas y luna) e inyectados con `onBeforeCompile` (viento, aleteo, espuma de la orilla), agua reflectante (addon `Water`), post-procesado (`UnrealBloomPass`, `GTAOPass`), texturas procedurales con `CanvasTexture`, `MapControls`, raycasting |
+| Audio | Web Audio API: secuenciador con programación anticipada, osciladores, filtros, envolventes, compresor y reverberación por convolución, sin archivos de audio |
 | Persistencia | LocalStorage, con validación de los datos guardados |
 | Interfaz | `<dialog>` nativo, Popover API para notificaciones, SVG inline para íconos |
 | Recursos | Logos oficiales de [devicon](https://devicon.dev), fuentes Cinzel, Alegreya Sans y JetBrains Mono (locales) |
@@ -90,7 +93,6 @@ Las *skills* son paquetes de instrucciones especializadas que el agente consulta
 | **threejs-performance** | Sombras estáticas congeladas, instancing de vegetación, límite de resolución y evitar desactivar el *frustum culling*. |
 | **threejs-interaction** | Raycasting contra zonas de selección invisibles, `MapControls` con amortiguación y eventos de puntero unificados para ratón y tacto. |
 | **threejs-lighting** | Configuración de la luz direccional y sus sombras (`PCFShadowMap`, cámara de sombras ajustada a la isla). |
-| **Anatomy** | Sus scripts de Chrome headless (`drive.mjs`) se usaron para toda la verificación en navegador: clics reales sobre el canvas, capturas, consola y pruebas de rendimiento. |
 | **UX/UI Pro Max** | Se consultó para el sistema de diseño. Su paleta sugerida (azul genérico tipo SaaS) se descartó por no encajar con la ambientación, pero se aplicó su checklist: contraste, foco visible, objetivos táctiles de 44 px y `prefers-reduced-motion`. |
 
 ### Skills evaluadas y no utilizadas
@@ -100,14 +102,11 @@ Las *skills* son paquetes de instrucciones especializadas que el agente consulta
 | **Scroll-World** | Genera mundos con video pre-renderizado que avanza con el scroll; las reglas exigen un mundo 3D real e interactivo. |
 | **Lemo Opuscar** | Produce cortos animados en código; no aporta a una aplicación interactiva. |
 | **threejs-loaders** y **threejs-asset-pipeline** | El mundo es procedural: no hay modelos GLTF ni texturas que cargar. |
-| **threejs-postprocessing** | Se priorizó el rendimiento en equipos de gama media. |
 | **threejs-react-three-fiber** | Depende de React, prohibido por las reglas del proyecto. |
 
-### Pendiente
-
-Las figuras isométricas explicativas con la skill **Anatomy** (por ejemplo, cliente-servidor o el Event Loop). El códice ya admite figuras (`{ figure }` en el contenido), pero todavía no se construyó ninguna.
-
 ## Capturas
+
+> Capturas en calidad Baja, anteriores a las mejoras gráficas de Media y Alta.
 
 | Bienvenida | Región |
 |---|---|
@@ -202,7 +201,9 @@ js/
 │   ├── controls.js        MapControls + teclado
 │   ├── terrain.js         relieve procedural, río, lago, bahía y explanadas
 │   ├── environment.js     luces, cielo, agua, nubes, partículas, vegetación y aldeas
-│   ├── grass.js           césped 3D con viento (calidad alta)
+│   ├── grass.js           césped 3D con viento y flores (media y alta)
+│   ├── foliage.js         árboles, arbustos y rocas detallados (media y alta)
+│   ├── fauna.js           aves y mariposas
 │   ├── paths.js           caminos, puentes e iluminación por progreso
 │   ├── buildings.js       edificios procedurales fusionados en una sola malla
 │   ├── regions.js         sitios interactivos, monumentos y etiquetas
@@ -232,19 +233,39 @@ Para agregar una tecnología nueva alcanza con sumar su ubicación en `js/data/r
 ## Decisiones técnicas
 
 - **Sin frameworks ni bundler.** El stack obligatorio es HTML, CSS y JavaScript vanilla. Three.js se incluye como copia local y se resuelve con un import map, así el proyecto funciona sin conexión y con la versión fijada.
-- **Mundo procedural en lugar de modelos GLTF.** El terreno, los edificios y la vegetación se generan con geometrías de Three.js y ruido determinista. Esto evita descargar megabytes de modelos, mantiene una estética low-poly coherente y permite que el mundo se adapte a los datos.
+- **Mundo procedural en lugar de modelos GLTF.** El terreno, los edificios y la vegetación se generan con geometrías de Three.js y ruido determinista. Esto evita descargar megabytes de modelos y permite que el mundo se adapte a los datos. La calidad Baja conserva una estética low-poly; Media y Alta reemplazan árboles, rocas y terreno por versiones detalladas en las mismas posiciones.
 - **Edificios fusionados con color por vértice.** Cada edificio se arma con piezas simples (cajas, cilindros, conos, prismas) que se fusionan en una sola geometría con un solo material: una draw call por edificio.
 - **Emblemas como texturas de canvas.** Los logos SVG se dibujan en un canvas junto con el anillo e insignia de estado, y se usan como sprites que siempre miran a la cámara.
-- **Progreso derivado.** Una tecnología se completa sola cuando se completan todos sus conceptos, y marcarla como completa marca sus conceptos. Así nunca hay estados contradictorios.
 - **Audio sin archivos.** La música y los efectos se sintetizan con osciladores, filtros y una reverberación generada. El contexto de audio se crea con el clic en "Entrar al reino", como exigen los navegadores, y se suspende cuando la pestaña no está visible.
-- **Noche sin recalcular sombras.** La luna ocupa la misma dirección que el sol, así el mapa de sombras estático sigue siendo válido; las ventanas comparten un único material cuyo brillo cambia con el ambiente.
 - **Datos separados del renderizado.** El contenido educativo es una estructura de datos (bloques de párrafo, código, listas, tablas, avisos) que el renderizador convierte en HTML.
+
+## Desafíos técnicos
+
+Algunos problemas que hubo que resolver y cómo se resolvieron.
+
+**Un mundo entero sin descargar recursos.** No hay modelos, texturas ni audio en el repositorio: el relieve, los edificios, la vegetación y las texturas de corteza, hojas, roca, terreno y oleaje se generan al cargar con ruido fractal determinista. Las texturas usan una variante del ruido que se repite sin costuras, así se pueden repetir sin que se note el borde. El mundo es idéntico en cada carga.
+
+**Una banda sonora sin archivos.** La música es un tema compuesto, escrito en una notación compacta (`"D5:2 A4 D5 E5 F5:2 E5"`) y tocado por un secuenciador propio sobre Web Audio API. Como `setInterval` se atrasa, el secuenciador programa las notas con unas décimas de segundo de anticipación sobre el reloj del audio, y el ritmo queda exacto. Tambores, bajo, cuerdas, metales y violín son osciladores con filtros y envolventes, unidos por un compresor.
+
+**Animar cientos de miles de objetos sin recorrerlos.** El césped, las copas de los árboles y las alas de las aves se mueven inyectando código en los shaders de Three.js con `onBeforeCompile`. Cada instancia calcula su balanceo en la GPU a partir de su posición en el mundo, así las ráfagas recorren la isla de forma coherente y la CPU no actualiza nada.
+
+**Tres calidades gráficas sin duplicar la escena.** Cada módulo del mundo (agua, césped, terreno, vegetación, fauna) expone `setQuality(level)` y crea su versión detallada recién la primera vez que se la pide. La vegetación detallada comparte las matrices de instancia de la simple: es el mismo bosque con otra geometría. El post-procesado también se crea a demanda, y un regulador baja la resolución si los fps caen por debajo de unos 45.
+
+**Reflejos reales sin pagar dos veces el césped.** El agua de Media y Alta vuelve a dibujar la escena desde una cámara espejada. El césped vive en una capa que esa cámara no ve, así el reflejo muestra la isla, los árboles y el cielo sin procesar otra vez cientos de miles de hojas.
+
+**Oclusión ambiental sin manchas.** `GTAOPass` dibuja la escena con su propio material, que no conoce la transparencia ni el viento: el agua y los emblemas dejaban sombras falsas y el césped quedaba desfasado. Una subclase oculta durante ese pase los objetos transparentes y los animados por shader.
+
+**Noche sin recalcular sombras.** Las sombras se dibujan una sola vez y se congelan. Para que sigan valiendo de noche, la luna ocupa la misma dirección que el sol y solo cambian colores, intensidades y el brillo de un material de ventanas compartido.
+
+**Progreso sin estados contradictorios.** El estado de una tecnología no se guarda: se deriva de sus conceptos. Marcar una tecnología marca sus conceptos y completar todos los conceptos completa la tecnología, así el mapa, el HUD y el códice nunca se contradicen.
 
 ## Rendimiento
 
-- `InstancedMesh` para árboles, rocas y cabañas (miles de objetos en pocas draw calls).
+- `InstancedMesh` para árboles, rocas, arbustos, cabañas, césped, flores, aves y mariposas (cientos de miles de objetos en pocas draw calls).
+- El viento del césped y de los árboles y el aleteo de los animales se calculan en la GPU: solo se actualizan por CPU las ~120 matrices de los animales.
+- El césped vive en una capa propia de la cámara: el reflejo del agua y el raycasting no lo procesan.
 - Una sola luz direccional con sombras **estáticas**: el mapa de sombras se dibuja una vez y se congela.
-- **Tres niveles de calidad gráfica.** Baja (por defecto) dibuja directo y limita la resolución a 1.5×. Media suma sombras más finas y resplandor nocturno, y Alta suma oclusión ambiental, agua con reflejos reales, césped 3D con viento y terreno con textura de detalle. El post-procesado solo se crea si se elige Media o Alta.
+- **Tres niveles de calidad gráfica.** Baja (por defecto en escritorio y móvil) dibuja directo y limita la resolución a 1.5×. Media suma sombras más finas, resplandor nocturno, agua con reflejos reales, césped 3D cercano, árboles, arbustos y rocas detallados con texturas y viento, terreno con textura de detalle y aves. Alta suma oclusión ambiental, sombras más nítidas, reflejos de mayor resolución, césped con flores en toda la isla, espuma y arena mojada en la costa y mariposas. Todo se crea recién al elegir esa calidad.
 - **Ajuste automático de resolución** en todas las calidades si el promedio cae por debajo de unos 45 fps.
 - El render se **pausa** mientras el códice está abierto.
 - El hover se resuelve una vez por cuadro contra zonas de selección invisibles y simples.
@@ -275,10 +296,12 @@ Lo siguiente se verificó en Chrome (headless, con WebGL) a 1440×900 y 390×844
 - Diseño móvil: códice a pantalla completa, índice deslizable y sin desbordamiento horizontal.
 - Validación automática del contenido: todas las referencias entre tecnologías existen y los 243 bloques de código se resaltan sin perder texto.
 
+Las mejoras gráficas de Media y Alta (agua reflectante, césped, vegetación detallada, fauna, orilla) y la música nueva se validaron con pruebas en Node.js: las geometrías se construyen sin valores inválidos, los cambios entre calidades funcionan y el secuenciador recorre el tema completo de día y de noche. Falta la revisión visual en navegador.
+
 ## Créditos y licencias
 
 - [Three.js](https://threejs.org) — MIT (`js/vendor/three/LICENSE`).
-- Logos de tecnologías: [devicon](https://devicon.dev) — MIT (`assets/logos/LICENSE-devicon`). Las marcas pertenecen a sus respectivos dueños.
+- Logos de tecnologías: [devicon](https://devicon.dev) — MIT (`assets/logos/LICENSE-devicon`). Las marcas pertenecen a sus respectivos dueños. El logo de React usa el azul de react.dev (`#087EA4`) en lugar del celeste original para que se lea sobre el pergamino de los emblemas.
 - Fuentes: [Cinzel](https://github.com/NDISCOVER/Cinzel), [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) y [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) — SIL Open Font License (`assets/fonts/`).
 - Escudo, edificios, terreno y diseño de interfaz: originales de este proyecto.
 

@@ -4,6 +4,7 @@ import { Water } from "three/addons/objects/Water.js";
 import { createRandom, fbm, tileableFbm } from "../utils/helpers.js";
 import { createCanvasTexture } from "../utils/resource-manager.js";
 import { createCottageGeometry, createRockGeometry, windowMaterial } from "./buildings.js";
+import { createDetailedFoliage } from "./foliage.js";
 import { SKY } from "./scene.js";
 
 // Ambiente: luces, cielo, agua, nubes, partículas, vegetación y aldeas decorativas.
@@ -79,7 +80,7 @@ export function createSky(scene) {
 }
 
 // Mapa de normales repetible a partir de ruido fractal sin costuras (sin descargar texturas).
-function createWaterNormalTexture(size = 256) {
+function createWaterNormalTexture(size = 512) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const context = canvas.getContext("2d");
@@ -109,10 +110,16 @@ function createWaterNormalTexture(size = 256) {
   return texture;
 }
 
+// Agua reflectante por calidad: resolución del reflejo y fuerza de la distorsión del oleaje.
+const REFLECTIVE_WATER = {
+  medium: { resolution: 512, distortion: 2.2 },
+  high: { resolution: 1536, distortion: 3 },
+};
+
 /**
- * Agua simple para calidad baja y media; en alta se reemplaza por agua con reflejos reales de la isla,
+ * Agua simple para la calidad baja; en media y alta se reemplaza por agua con reflejos reales de la isla,
  * oleaje animado en varias capas y brillo especular del sol (addon `Water` de Three.js).
- * `color` es compartido por ambas versiones, así el ciclo día/noche las tiñe por igual.
+ * `color` es compartido por todas las versiones, así el ciclo día/noche las tiñe por igual.
  */
 export function createWater(scene, sun) {
   const color = new THREE.Color("#3d7d8b");
@@ -133,14 +140,15 @@ export function createWater(scene, sun) {
   simple.receiveShadow = true;
   scene.add(simple);
 
-  let reflective = null;
-  const createReflective = () => {
+  // El addon fija la resolución del reflejo al crearse: se guarda una instancia por calidad, creada a demanda.
+  const reflective = new Map();
+  const createReflective = ({ resolution, distortion }) => {
     const mesh = new Water(geometry, {
-      textureWidth: 1024,
-      textureHeight: 1024,
+      textureWidth: resolution,
+      textureHeight: resolution,
       waterNormals: normalMap,
       sunDirection: sun.position.clone().normalize(),
-      distortionScale: 2.6,
+      distortionScale: distortion,
       alpha: 0.86,
       fog: true,
     });
@@ -159,14 +167,16 @@ export function createWater(scene, sun) {
 
   return {
     color,
-    setReflective(enabled) {
-      if (enabled && !reflective) reflective = createReflective();
-      simple.visible = !enabled;
-      if (reflective) reflective.visible = enabled;
+    /** @param {"low"|"medium"|"high"} level */
+    setQuality(level) {
+      const settings = REFLECTIVE_WATER[level];
+      if (settings && !reflective.has(level)) reflective.set(level, createReflective(settings));
+      simple.visible = !settings;
+      for (const [key, mesh] of reflective) mesh.visible = key === level;
     },
     update: (time) => {
       normalMap.offset.set(time * 0.012, time * 0.007);
-      if (reflective?.visible) reflective.material.uniforms.time.value = time * 0.6;
+      for (const mesh of reflective.values()) mesh.material.uniforms.time.value = time * 0.6;
     },
   };
 }
@@ -280,6 +290,7 @@ function createTreeGeometries() {
 
 /**
  * Bosques, rocas y cabañas distribuidos sobre el terreno, evitando caminos, agua y edificios.
+ * En calidad media y alta los árboles y rocas se reemplazan por versiones detalladas (mismas posiciones) y se suman arbustos.
  */
 export function createVegetation(scene, { heightAt, slopeAt, roadDistance, blockers, villages }) {
   const random = createRandom(2024);
@@ -324,8 +335,10 @@ export function createVegetation(scene, { heightAt, slopeAt, roadDistance, block
     return mesh;
   };
 
-  instanced(pine, trees.pine, material);
-  instanced(broadleaf, trees.broadleaf, material);
+  const simple = {
+    pine: instanced(pine, trees.pine, material),
+    broadleaf: instanced(broadleaf, trees.broadleaf, material),
+  };
 
   // Rocas: más abundantes en las montañas y en la costa.
   const rocks = [];
@@ -340,7 +353,7 @@ export function createVegetation(scene, { heightAt, slopeAt, roadDistance, block
     rocks.push({ x, y: h - s * 0.3, z, rotation: random() * 6, scaleVector: new THREE.Vector3(s * 1.3, s, s) });
   }
   const rockMaterial = new THREE.MeshStandardMaterial({ color: "#8b857a", flatShading: true, roughness: 1 });
-  instanced(createRockGeometry(), rocks, rockMaterial, 0.18);
+  simple.rock = instanced(createRockGeometry(), rocks, rockMaterial, 0.18);
 
   // Cabañas alrededor de los centros de algunas regiones para que se sientan habitadas.
   const cottages = [];
@@ -360,4 +373,54 @@ export function createVegetation(scene, { heightAt, slopeAt, roadDistance, block
   const cottage = createCottageGeometry();
   instanced(cottage.body, cottages, cottageMaterial, 0.08);
   instanced(cottage.glow, cottages, windowMaterial, 0);
+
+  // Arbustos (calidad media y alta): en los bordes de los bosques y salpicados por las praderas.
+  const bushes = [];
+  for (let x = -215; x <= 215; x += 3.4) {
+    for (let z = -215; z <= 215; z += 3.4) {
+      const px = x + (random() - 0.5) * 3;
+      const pz = z + (random() - 0.5) * 3;
+      const forest = fbm(px * 0.018 + 40, pz * 0.018 - 13, 3);
+      const edge = 1 - Math.abs(forest - 0.47) * 8;
+      if (random() > Math.max(edge, 0.04)) continue;
+      const h = heightAt(px, pz);
+      if (h < 1.9 || h > 28 || slopeAt(px, pz) > 0.6) continue;
+      if (roadDistance(px, pz) < 4 || isBlocked(px, pz, 3)) continue;
+      bushes.push({ x: px, y: h - 0.15, z: pz, scale: 0.8 + random() * 0.8, rotation: random() * Math.PI * 2 });
+    }
+  }
+
+  let detailed = null;
+  const createDetailed = () => {
+    const foliage = createDetailedFoliage();
+    // Comparten las matrices y tonos de las instancias simples: mismo bosque, más detalle.
+    const twin = (source, { geometry, material: mat }) => {
+      const mesh = new THREE.InstancedMesh(geometry, mat, source.count);
+      mesh.instanceMatrix = source.instanceMatrix;
+      mesh.instanceColor = source.instanceColor;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.computeBoundingSphere();
+      scene.add(mesh);
+      return mesh;
+    };
+    return {
+      foliage,
+      meshes: [
+        twin(simple.pine, foliage.pine),
+        twin(simple.broadleaf, foliage.broadleaf),
+        twin(simple.rock, foliage.rock),
+        instanced(foliage.bush.geometry, bushes, foliage.bush.material, 0.15),
+      ],
+    };
+  };
+
+  return {
+    setHighDetail(enabled) {
+      if (enabled && !detailed) detailed = createDetailed();
+      for (const mesh of Object.values(simple)) mesh.visible = !enabled;
+      for (const mesh of detailed?.meshes ?? []) mesh.visible = enabled;
+    },
+    update: (time) => detailed?.foliage.update(time),
+  };
 }

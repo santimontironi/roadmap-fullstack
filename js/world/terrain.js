@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { clamp, lerp, smoothstep, fbm, tileableFbm, distanceToPolyline } from "../utils/helpers.js";
+import { createGrayTexture } from "../utils/resource-manager.js";
 
 // Geografía fija de la isla: el relieve se calcula de forma procedural y determinista.
 const WORLD_SIZE = 520;
@@ -175,43 +176,58 @@ export function createTerrain({ roads, pads, regions }) {
   mesh.name = "terrain";
   mesh.receiveShadow = true;
 
+  const shore = addShoreline(material);
   let detailMap = null;
-  /** Calidad alta: sombreado suave y textura de detalle (grano de tierra y hierba) en vez de facetas. */
-  const setHighDetail = (enabled) => {
-    if (enabled && !detailMap) detailMap = createDetailTexture();
-    material.flatShading = !enabled;
-    material.map = enabled ? detailMap : null;
+  /**
+   * Baja: facetas. Media: sombreado suave y textura de detalle (grano de tierra y hierba).
+   * Alta: además relieve fino con esa textura, arena mojada y espuma que va y viene en la orilla.
+   */
+  const setQuality = (level) => {
+    const detailed = level !== "low";
+    if (detailed && !detailMap) detailMap = createDetailTexture();
+    material.flatShading = !detailed;
+    material.map = detailed ? detailMap : null;
+    material.bumpMap = level === "high" ? detailMap : null;
+    material.bumpScale = 1.5;
+    shore.enabled.value = level === "high" ? 1 : 0;
     material.needsUpdate = true;
   };
 
-  return { mesh, heightAt, slopeAt, colorAt, roadDistance, setHighDetail, padHeight: (index) => sitePads[index].height };
+  return { mesh, heightAt, slopeAt, colorAt, roadDistance, setQuality, update: shore.update, padHeight: (index) => sitePads[index].height };
+}
+
+// Orilla viva: oscurece y abrillanta la arena cerca del agua y dibuja bandas de espuma animadas.
+function addShoreline(material) {
+  const uniforms = { uTime: { value: 0 }, uShore: { value: 0 } };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vShoreWorld;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvShoreWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vShoreWorld;\nuniform float uTime;\nuniform float uShore;")
+      .replace(
+        "#include <color_fragment>",
+        /* glsl */ `#include <color_fragment>
+        float shoreLevel = vShoreWorld.y;
+        float wet = uShore * (1.0 - smoothstep(0.1, 1.0, shoreLevel)) * step(-0.4, shoreLevel);
+        float swash = sin(shoreLevel * 10.0 - uTime * 1.4 + sin(vShoreWorld.x * 0.12 + vShoreWorld.z * 0.09) * 3.0);
+        float foam = uShore * smoothstep(0.55, 1.0, swash) * (1.0 - smoothstep(0.0, 0.45, shoreLevel)) * step(-0.05, shoreLevel);
+        diffuseColor.rgb = mix(diffuseColor.rgb * (1.0 - wet * 0.4), vec3(0.95, 0.97, 0.96), foam * 0.85);`,
+      )
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.3, wet * (1.0 - foam));");
+  };
+  return {
+    enabled: uniforms.uShore,
+    update: (time) => {
+      uniforms.uTime.value = time;
+    },
+  };
 }
 
 // Textura gris repetible que multiplica los colores del terreno: variación fina sin descargar imágenes.
-function createDetailTexture(size = 512) {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const context = canvas.getContext("2d");
-  const image = context.createImageData(size, size);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const u = x / size;
-      const v = y / size;
-      const clumps = tileableFbm(u, v, 8, 4);
-      const grain = tileableFbm(u, v, 64, 2);
-      const value = 255 * clamp(0.7 + clumps * 0.22 + grain * 0.14, 0, 1);
-      const i = (y * size + x) * 4;
-      image.data[i] = image.data[i + 1] = image.data[i + 2] = value;
-      image.data[i + 3] = 255;
-    }
-  }
-  context.putImageData(image, 0, 0);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(WORLD_SIZE / 14, WORLD_SIZE / 14);
-  texture.anisotropy = 8;
-  return texture;
-}
+const createDetailTexture = () =>
+  createGrayTexture(1024, (u, v) => 0.7 + tileableFbm(u, v, 8, 4) * 0.22 + tileableFbm(u, v, 64, 2) * 0.14, WORLD_SIZE / 14);
 
 function paintTerrain(geometry, heights, roadMasks, slopeAt, tints) {
   const position = geometry.attributes.position;

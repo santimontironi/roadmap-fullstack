@@ -6,6 +6,7 @@ import { createControls } from "./controls.js";
 import { createTerrain } from "./terrain.js";
 import { createLights, createSky, createWater, createClouds, createMotes, createVegetation } from "./environment.js";
 import { createGrass, GRASS_LAYER } from "./grass.js";
+import { createFauna } from "./fauna.js";
 import { buildRoadNetwork, allRoadPolylines, createRoadMeshes } from "./paths.js";
 import { footprintOf } from "./buildings.js";
 import { createLocationSite, createRegionMonument, createLabelLayer } from "./regions.js";
@@ -63,7 +64,8 @@ export async function createWorld({ canvas, labelsContainer, regions, locations,
   scene.add(roads.group);
   const blockers = pads.map((pad) => ({ ...pad, radius: pad.radius + 2 }));
   const grass = createGrass(scene, terrain, blockers);
-  createVegetation(scene, {
+  const fauna = createFauna(scene, terrain);
+  const vegetation = createVegetation(scene, {
     heightAt: terrain.heightAt,
     slopeAt: terrain.slopeAt,
     roadDistance: terrain.roadDistance,
@@ -156,13 +158,16 @@ export async function createWorld({ canvas, labelsContainer, regions, locations,
   };
   window.addEventListener("resize", handleResize);
   const governQuality = createQualityGovernor(renderer, pipeline.ceiling, handleResize);
-  // Además del pipeline, la calidad alta cambia el agua, el césped y el terreno.
+  // Además del pipeline (resolución, sombras y post-procesado), cada parte del mundo ajusta su detalle.
   const applyQuality = (level) => {
-    const high = level === "high";
     pipeline.setQuality(level);
-    water.setReflective(high);
-    grass.setEnabled(high);
-    terrain.setHighDetail(high);
+    water.setQuality(level);
+    grass.setQuality(level);
+    terrain.setQuality(level);
+    fauna.setQuality(level);
+    vegetation.setHighDetail(level !== "low");
+    clouds.material.flatShading = level === "low"; // nubes suaves en media y alta
+    clouds.material.needsUpdate = true;
   };
   applyQuality(quality);
   const dayNight = createDayNight({
@@ -193,6 +198,9 @@ export async function createWorld({ canvas, labelsContainer, regions, locations,
     dayNight.update(delta);
     water.update(time);
     grass.update(time);
+    terrain.update(time);
+    fauna.update(time);
+    vegetation.update(time);
     clouds.update(delta);
     motes.update(time);
     for (const site of sites.values()) site.update(time);

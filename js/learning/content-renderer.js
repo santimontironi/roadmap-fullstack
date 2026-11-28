@@ -18,10 +18,6 @@ function renderBlock(block) {
     const rows = block.table.rows.map((row) => `<tr>${row.map((cell) => `<td>${inlineMarkup(cell)}</td>`).join("")}</tr>`).join("");
     return `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
   }
-  if (block.figure) {
-    // Figuras explicativas generadas con la skill Anatomy (assets/figures).
-    return `<figure class="doc-figure"><img src="${block.figure}" alt="${escapeHtml(block.alt ?? "")}" loading="lazy"></figure>`;
-  }
   console.warn("Bloque de contenido desconocido", block);
   return "";
 }
