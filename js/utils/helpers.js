@@ -28,19 +28,34 @@ function hash2(x, y) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-// Ruido de valor 2D suavizado, en rango [0, 1].
-function valueNoise(x, y) {
+// Ruido de valor 2D suavizado, en rango [0, 1]. Con `period` se repite cada `period` unidades (texturas sin costuras).
+function valueNoise(x, y, period = 0) {
   const xi = Math.floor(x);
   const yi = Math.floor(y);
   const xf = x - xi;
   const yf = y - yi;
   const u = xf * xf * (3 - 2 * xf);
   const v = yf * yf * (3 - 2 * yf);
-  const a = hash2(xi, yi);
-  const b = hash2(xi + 1, yi);
-  const c = hash2(xi, yi + 1);
-  const d = hash2(xi + 1, yi + 1);
+  const wrap = (n) => (period ? ((n % period) + period) % period : n);
+  const a = hash2(wrap(xi), wrap(yi));
+  const b = hash2(wrap(xi + 1), wrap(yi));
+  const c = hash2(wrap(xi), wrap(yi + 1));
+  const d = hash2(wrap(xi + 1), wrap(yi + 1));
   return lerp(lerp(a, b, u), lerp(c, d, u), v);
+}
+
+// fbm repetible: con x, y en [0, 1) el resultado empalma en los bordes. `cells` es la escala de la primera octava.
+export function tileableFbm(x, y, cells, octaves = 4) {
+  let amplitude = 0.5;
+  let sum = 0;
+  let norm = 0;
+  for (let i = 0; i < octaves; i++) {
+    const period = cells << i;
+    sum += valueNoise(x * period, y * period, period) * amplitude;
+    norm += amplitude;
+    amplitude *= 0.5;
+  }
+  return sum / norm;
 }
 
 // Suma de octavas de ruido (fractal Brownian motion), en rango aproximado [0, 1].

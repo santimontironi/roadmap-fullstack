@@ -64,7 +64,7 @@ export function createDayNight({ renderer, scene, sky, lights, water, clouds, mo
     mix(DAY.sunColor, NIGHT.sunColor, lights.sun.color);
     lights.sun.intensity = THREE.MathUtils.lerp(DAY.sunIntensity, NIGHT.sunIntensity, t);
 
-    mix(DAY.water, NIGHT.water, water.material.color);
+    mix(DAY.water, NIGHT.water, water.color);
     mix(DAY.clouds, NIGHT.clouds, clouds.material.color);
     mix(DAY.motes, NIGHT.motes, motes.material.color);
     motes.material.size = THREE.MathUtils.lerp(DAY.motesSize, NIGHT.motesSize, t);

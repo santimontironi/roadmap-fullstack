@@ -31,7 +31,7 @@ The Developer Kingdom transforma el camino para convertirse en desarrollador Ful
 | 🗺️ **Explorar** | Un mundo 3D real con 8 regiones y 39 edificios que representan tecnologías y proyectos. |
 | 📖 **Aprender** | Un códice por lugar: explicaciones desde cero, ejemplos de código, ejercicios y proyectos integradores. |
 | 🏆 **Progresar** | El avance se guarda en el navegador y se ve en el mapa: faros, caminos dorados y regiones conquistadas. |
-| 🌙 **Ambientar** | Ciclo día/noche, música medieval generativa, efectos de sonido y tres niveles de calidad gráfica, todo configurable. |
+| 🌙 **Ambientar** | Ciclo día/noche, música épica medieval, efectos de sonido y tres niveles de calidad gráfica, todo configurable. |
 | 📱 **Usar en cualquier lado** | Escritorio, tablet y móvil, con teclado, ratón o pantalla táctil. |
 
 ## Funcionalidades
@@ -44,7 +44,7 @@ The Developer Kingdom transforma el camino para convertirse en desarrollador Ful
 - **198 conceptos, 110 ejercicios y 7 proyectos integradores** de dificultad creciente, escritos para personas que empiezan desde cero.
 - **Progreso persistente** en LocalStorage, por concepto, tecnología, región y total. El mundo lo refleja: anillos de estado, insignias en los emblemas, faros de luz, caminos dorados y monumentos de región.
 - **Ciclo día/noche** con transición suave: cielo estrellado con luna, ventanas que se encienden, luciérnagas y una música más pausada de noche.
-- **Sonido sintetizado** con Web Audio API: música de fondo generativa de inspiración medieval y efectos al elegir edificios, navegar, abrir el códice y completar tecnologías. No usa archivos de audio.
+- **Sonido sintetizado** con Web Audio API: un tema épico medieval con tambores de guerra, bajo galopante, cuerdas, metales y violín y efectos al elegir edificios, navegar, abrir el códice y completar tecnologías. No usa archivos de audio.
 - **Configuración** (ícono de engranaje) para activar o desactivar la música, los efectos y el modo noche, guardada en el navegador.
 - **Navegación alternativa sin mapa**: el panel de regiones lista todos los lugares y se puede recorrer con el teclado.
 - **Responsive**: el códice pasa a pantalla completa con índice deslizable en móviles, el panel de región se vuelve una hoja inferior y los controles se adaptan al tacto.
@@ -202,6 +202,7 @@ js/
 │   ├── controls.js        MapControls + teclado
 │   ├── terrain.js         relieve procedural, río, lago, bahía y explanadas
 │   ├── environment.js     luces, cielo, agua, nubes, partículas, vegetación y aldeas
+│   ├── grass.js           césped 3D con viento (calidad alta)
 │   ├── paths.js           caminos, puentes e iluminación por progreso
 │   ├── buildings.js       edificios procedurales fusionados en una sola malla
 │   ├── regions.js         sitios interactivos, monumentos y etiquetas
@@ -213,7 +214,7 @@ js/
 │   ├── content-renderer.js
 │   ├── concepts-navigation.js
 │   └── code-blocks.js     resaltado de sintaxis y copiado
-├── audio/               música generativa y efectos sintetizados (Web Audio API)
+├── audio/               música épica y efectos sintetizados (Web Audio API)
 ├── progress/            progreso con LocalStorage (validado al leer)
 ├── interface/           bienvenida, HUD, regiones, progreso, notificaciones
 ├── data/                datos puros, sin lógica de renderizado
@@ -243,7 +244,7 @@ Para agregar una tecnología nueva alcanza con sumar su ubicación en `js/data/r
 
 - `InstancedMesh` para árboles, rocas y cabañas (miles de objetos en pocas draw calls).
 - Una sola luz direccional con sombras **estáticas**: el mapa de sombras se dibuja una vez y se congela.
-- **Tres niveles de calidad gráfica.** Baja (por defecto) dibuja directo y limita la resolución a 1.5×. Media suma sombras más finas y resplandor nocturno, y Alta suma oclusión ambiental. El post-procesado solo se crea si se elige Media o Alta.
+- **Tres niveles de calidad gráfica.** Baja (por defecto) dibuja directo y limita la resolución a 1.5×. Media suma sombras más finas y resplandor nocturno, y Alta suma oclusión ambiental, agua con reflejos reales, césped 3D con viento y terreno con textura de detalle. El post-procesado solo se crea si se elige Media o Alta.
 - **Ajuste automático de resolución** en todas las calidades si el promedio cae por debajo de unos 45 fps.
 - El render se **pausa** mientras el códice está abierto.
 - El hover se resuelve una vez por cuadro contra zonas de selección invisibles y simples.

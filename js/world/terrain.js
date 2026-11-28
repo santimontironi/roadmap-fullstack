@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { clamp, lerp, smoothstep, fbm, distanceToPolyline } from "../utils/helpers.js";
+import { clamp, lerp, smoothstep, fbm, tileableFbm, distanceToPolyline } from "../utils/helpers.js";
 
 // Geografía fija de la isla: el relieve se calcula de forma procedural y determinista.
 const WORLD_SIZE = 520;
@@ -139,19 +139,23 @@ export function createTerrain({ roads, pads, regions }) {
   const cellSize = WORLD_SIZE / SEGMENTS;
   const half = WORLD_SIZE / 2;
 
-  // Altura interpolada sobre la malla: permite apoyar objetos en el terreno.
-  const heightAt = (x, z) => {
+  // Interpolación bilineal de un valor por vértice de la malla (`stride` valores por vértice).
+  const sampleGrid = (values, x, z, stride = 1, offset = 0) => {
     const gx = clamp((x + half) / cellSize, 0, SEGMENTS - 0.001);
     const gz = clamp((z + half) / cellSize, 0, SEGMENTS - 0.001);
     const ix = Math.floor(gx);
     const iz = Math.floor(gz);
     const fx = gx - ix;
     const fz = gz - iz;
+    const at = (i) => values[i * stride + offset];
     const i00 = iz * gridSize + ix;
-    const top = lerp(heights[i00], heights[i00 + 1], fx);
-    const bottom = lerp(heights[i00 + gridSize], heights[i00 + gridSize + 1], fx);
+    const top = lerp(at(i00), at(i00 + 1), fx);
+    const bottom = lerp(at(i00 + gridSize), at(i00 + gridSize + 1), fx);
     return lerp(top, bottom, fz);
   };
+
+  // Altura interpolada sobre la malla: permite apoyar objetos en el terreno.
+  const heightAt = (x, z) => sampleGrid(heights, x, z);
 
   const slopeAt = (x, z) => {
     const dx = heightAt(x + 1.5, z) - heightAt(x - 1.5, z);
@@ -162,12 +166,51 @@ export function createTerrain({ roads, pads, regions }) {
   paintTerrain(geometry, heights, roadMasks, slopeAt, tints);
   geometry.computeVertexNormals();
 
+  const colors = geometry.attributes.color.array;
+  // Color del suelo en un punto (el césped lo usa para fundirse con el terreno).
+  const colorAt = (x, z, target) => target.setRGB(sampleGrid(colors, x, z, 3, 0), sampleGrid(colors, x, z, 3, 1), sampleGrid(colors, x, z, 3, 2));
+
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0 });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = "terrain";
   mesh.receiveShadow = true;
 
-  return { mesh, heightAt, slopeAt, roadDistance, padHeight: (index) => sitePads[index].height };
+  let detailMap = null;
+  /** Calidad alta: sombreado suave y textura de detalle (grano de tierra y hierba) en vez de facetas. */
+  const setHighDetail = (enabled) => {
+    if (enabled && !detailMap) detailMap = createDetailTexture();
+    material.flatShading = !enabled;
+    material.map = enabled ? detailMap : null;
+    material.needsUpdate = true;
+  };
+
+  return { mesh, heightAt, slopeAt, colorAt, roadDistance, setHighDetail, padHeight: (index) => sitePads[index].height };
+}
+
+// Textura gris repetible que multiplica los colores del terreno: variación fina sin descargar imágenes.
+function createDetailTexture(size = 512) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext("2d");
+  const image = context.createImageData(size, size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const v = y / size;
+      const clumps = tileableFbm(u, v, 8, 4);
+      const grain = tileableFbm(u, v, 64, 2);
+      const value = 255 * clamp(0.7 + clumps * 0.22 + grain * 0.14, 0, 1);
+      const i = (y * size + x) * 4;
+      image.data[i] = image.data[i + 1] = image.data[i + 2] = value;
+      image.data[i + 3] = 255;
+    }
+  }
+  context.putImageData(image, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(WORLD_SIZE / 14, WORLD_SIZE / 14);
+  texture.anisotropy = 8;
+  return texture;
 }
 
 function paintTerrain(geometry, heights, roadMasks, slopeAt, tints) {

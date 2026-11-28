@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { createRandom, fbm } from "../utils/helpers.js";
+import { Water } from "three/addons/objects/Water.js";
+import { createRandom, fbm, tileableFbm } from "../utils/helpers.js";
 import { createCanvasTexture } from "../utils/resource-manager.js";
 import { createCottageGeometry, createRockGeometry, windowMaterial } from "./buildings.js";
 import { SKY } from "./scene.js";
@@ -77,22 +78,23 @@ export function createSky(scene) {
   return { uniforms: material.uniforms };
 }
 
-// Mapa de normales repetible generado con ondas senoidales (sin descargar texturas).
-function createWaterNormalTexture(size = 128) {
+// Mapa de normales repetible a partir de ruido fractal sin costuras (sin descargar texturas).
+function createWaterNormalTexture(size = 256) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const context = canvas.getContext("2d");
   const image = context.createImageData(size, size);
-  const height = (x, y) => {
-    const u = (x / size) * Math.PI * 2;
-    const v = (y / size) * Math.PI * 2;
-    return Math.sin(u * 3 + v * 2) * 0.5 + Math.sin(u * 5 - v * 4) * 0.3 + Math.sin(v * 7 + u) * 0.2;
-  };
+  const heights = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) heights[y * size + x] = tileableFbm(x / size, y / size, 6, 5);
+  }
+  const heightAt = (x, y) => heights[((y + size) % size) * size + ((x + size) % size)];
+  const normal = new THREE.Vector3();
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      const dx = height(x + 1, y) - height(x - 1, y);
-      const dy = height(x, y + 1) - height(x, y - 1);
-      const normal = new THREE.Vector3(-dx * 2.5, -dy * 2.5, 1).normalize();
+      const dx = heightAt(x + 1, y) - heightAt(x - 1, y);
+      const dy = heightAt(x, y + 1) - heightAt(x, y - 1);
+      normal.set(-dx * 18, -dy * 18, 1).normalize();
       const i = (y * size + x) * 4;
       image.data[i] = (normal.x * 0.5 + 0.5) * 255;
       image.data[i + 1] = (normal.y * 0.5 + 0.5) * 255;
@@ -107,10 +109,17 @@ function createWaterNormalTexture(size = 128) {
   return texture;
 }
 
-export function createWater(scene) {
+/**
+ * Agua simple para calidad baja y media; en alta se reemplaza por agua con reflejos reales de la isla,
+ * oleaje animado en varias capas y brillo especular del sol (addon `Water` de Three.js).
+ * `color` es compartido por ambas versiones, así el ciclo día/noche las tiñe por igual.
+ */
+export function createWater(scene, sun) {
+  const color = new THREE.Color("#3d7d8b");
   const normalMap = createWaterNormalTexture();
+  const geometry = new THREE.PlaneGeometry(2600, 2600);
   const material = new THREE.MeshStandardMaterial({
-    color: "#3d7d8b",
+    color,
     roughness: 0.22,
     metalness: 0.05,
     transparent: true,
@@ -118,14 +127,46 @@ export function createWater(scene) {
     normalMap,
     normalScale: new THREE.Vector2(0.45, 0.45),
   });
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600).rotateX(-Math.PI / 2), material);
-  water.name = "water";
-  water.receiveShadow = true;
-  scene.add(water);
+  const simple = new THREE.Mesh(geometry, material);
+  simple.rotation.x = -Math.PI / 2;
+  simple.name = "water";
+  simple.receiveShadow = true;
+  scene.add(simple);
+
+  let reflective = null;
+  const createReflective = () => {
+    const mesh = new Water(geometry, {
+      textureWidth: 1024,
+      textureHeight: 1024,
+      waterNormals: normalMap,
+      sunDirection: sun.position.clone().normalize(),
+      distortionScale: 2.6,
+      alpha: 0.86,
+      fog: true,
+    });
+    const { uniforms } = mesh.material;
+    uniforms.waterColor.value = color;
+    uniforms.sunColor.value = sun.color;
+    uniforms.size.value = 3.2;
+    // Transparente para ver el lecho poco profundo y para quedar fuera de la oclusión ambiental.
+    mesh.material.transparent = true;
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.receiveShadow = true;
+    mesh.name = "water";
+    scene.add(mesh);
+    return mesh;
+  };
+
   return {
-    material,
+    color,
+    setReflective(enabled) {
+      if (enabled && !reflective) reflective = createReflective();
+      simple.visible = !enabled;
+      if (reflective) reflective.visible = enabled;
+    },
     update: (time) => {
       normalMap.offset.set(time * 0.012, time * 0.007);
+      if (reflective?.visible) reflective.material.uniforms.time.value = time * 0.6;
     },
   };
 }

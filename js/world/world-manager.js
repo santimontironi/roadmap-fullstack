@@ -5,6 +5,7 @@ import { createCamera, createCameraDirector, viewFor } from "./camera.js";
 import { createControls } from "./controls.js";
 import { createTerrain } from "./terrain.js";
 import { createLights, createSky, createWater, createClouds, createMotes, createVegetation } from "./environment.js";
+import { createGrass, GRASS_LAYER } from "./grass.js";
 import { buildRoadNetwork, allRoadPolylines, createRoadMeshes } from "./paths.js";
 import { footprintOf } from "./buildings.js";
 import { createLocationSite, createRegionMonument, createLabelLayer } from "./regions.js";
@@ -33,6 +34,7 @@ export async function createWorld({ canvas, labelsContainer, regions, locations,
   const renderer = createRenderer(canvas);
   const scene = createScene();
   const camera = createCamera(canvas.clientWidth / canvas.clientHeight);
+  camera.layers.enable(GRASS_LAYER);
   const { controls, update: updateControls } = createControls(camera, canvas, { isKeyboardEnabled: () => isInputEnabled() && !intro });
   const director = createCameraDirector(camera, controls);
   const regionById = new Map(regions.map((region) => [region.id, region]));
@@ -54,16 +56,18 @@ export async function createWorld({ canvas, labelsContainer, regions, locations,
   const lights = createLights(scene);
   const { sun } = lights;
   const sky = createSky(scene);
-  const water = createWater(scene);
+  const water = createWater(scene, sun);
   const clouds = createClouds(scene);
   const motes = createMotes(scene, terrain.heightAt);
   const roads = createRoadMeshes(network, terrain.heightAt);
   scene.add(roads.group);
+  const blockers = pads.map((pad) => ({ ...pad, radius: pad.radius + 2 }));
+  const grass = createGrass(scene, terrain, blockers);
   createVegetation(scene, {
     heightAt: terrain.heightAt,
     slopeAt: terrain.slopeAt,
     roadDistance: terrain.roadDistance,
-    blockers: pads.map((pad) => ({ ...pad, radius: pad.radius + 2 })),
+    blockers,
     villages: [
       { center: regionById.get("foundations").hub, count: 7, spread: 26 },
       { center: regionById.get("web-village").hub, count: 12, spread: 34 },
@@ -152,7 +156,15 @@ export async function createWorld({ canvas, labelsContainer, regions, locations,
   };
   window.addEventListener("resize", handleResize);
   const governQuality = createQualityGovernor(renderer, pipeline.ceiling, handleResize);
-  pipeline.setQuality(quality);
+  // Además del pipeline, la calidad alta cambia el agua, el césped y el terreno.
+  const applyQuality = (level) => {
+    const high = level === "high";
+    pipeline.setQuality(level);
+    water.setReflective(high);
+    grass.setEnabled(high);
+    terrain.setHighDetail(high);
+  };
+  applyQuality(quality);
   const dayNight = createDayNight({
     renderer, scene, sky, lights, water, clouds, motes,
     onBlend: pipeline.setNight,
@@ -180,6 +192,7 @@ export async function createWorld({ canvas, labelsContainer, regions, locations,
 
     dayNight.update(delta);
     water.update(time);
+    grass.update(time);
     clouds.update(delta);
     motes.update(time);
     for (const site of sites.values()) site.update(time);
@@ -233,7 +246,7 @@ export async function createWorld({ canvas, labelsContainer, regions, locations,
     },
     setNight: (night, options) => dayNight.set(night, options),
     setQuality(level) {
-      pipeline.setQuality(level);
+      applyQuality(level);
       dayNight.refresh();
     },
     setPaused(value) {

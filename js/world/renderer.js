@@ -8,7 +8,8 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 const MIN_PIXEL_RATIO = 0.75;
 
 // Baja es el render directo original. Media suma sombras más finas y resplandor (ventanas, antorchas,
-// cristales y luciérnagas de noche). Alta agrega oclusión ambiental y la resolución nativa de la pantalla.
+// cristales y luciérnagas de noche). Alta agrega oclusión ambiental y la resolución nativa de la pantalla;
+// el agua reflectante, el césped 3D y el terreno detallado de alta los activa world-manager.js.
 const QUALITY_PRESETS = {
   low: { maxPixelRatio: 1.5, shadowSize: 2048, shadowRadius: 1, bloom: false, ambientOcclusion: false },
   medium: { maxPixelRatio: 2, shadowSize: 4096, shadowRadius: 2, bloom: true, ambientOcclusion: false },
@@ -20,12 +21,14 @@ const QUALITY_PRESETS = {
 const BLOOM = { threshold: 1.05, radius: 0.45, dayStrength: 0.08, nightStrength: 0.9, glowGain: 2.4 };
 
 // La oclusión ambiental se calcula solo con geometría opaca: los emblemas (planos transparentes)
-// y el agua dejaban manchas oscuras. Extiende el ocultamiento que GTAOPass ya hace con puntos y líneas.
+// y el agua dejaban manchas oscuras. El césped también se excluye: su viento vive en su propio shader.
+// Extiende el ocultamiento que GTAOPass ya hace con puntos y líneas.
 class OpaqueGTAOPass extends GTAOPass {
   _overrideVisibility() {
     super._overrideVisibility();
     this.scene.traverse((object) => {
-      if ((object.isMesh || object.isSprite) && object.visible && object.material.transparent) {
+      const skip = object.material?.transparent || object.userData.skipAmbientOcclusion;
+      if ((object.isMesh || object.isSprite) && object.visible && skip) {
         object.visible = false;
         this._visibilityCache.push(object);
       }

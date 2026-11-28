@@ -139,7 +139,7 @@ export function createAudioManager({ music: musicEnabled, sfx: sfxEnabled, night
 
     buses = { musicBus, sfxBus };
     noise = createNoiseBuffer(ctx);
-    music = createMusic(ctx, musicBus);
+    music = createMusic(ctx, musicBus, noise);
     music.setNight(state.night);
 
     // Sin pestaña visible no hace falta seguir generando audio.

@@ -181,6 +181,7 @@ the-developer-kingdom/
 │   │   ├── controls.js
 │   │   ├── terrain.js
 │   │   ├── environment.js
+│   │   ├── grass.js           # césped 3D instanciado (solo calidad alta)
 │   │   ├── buildings.js
 │   │   ├── paths.js
 │   │   ├── regions.js
@@ -216,7 +217,7 @@ the-developer-kingdom/
 │   │
 │   ├── audio/
 │   │   ├── audio-manager.js   # contexto de audio, efectos y volúmenes
-│   │   └── music.js           # música de fondo generativa
+│   │   └── music.js           # tema épico medieval sintetizado (tambores, bajo, cuerdas, metales, violín)
 │   │
 │   ├── utils/
 │   │   ├── settings-store.js  # preferencias (música, efectos, modo noche)
@@ -273,6 +274,6 @@ the-developer-kingdom/
 - **Calidad gráfica** (diálogo de configuración, se guarda con las demás preferencias; por defecto `low`). La define `js/world/renderer.js`:
   - **Baja:** render directo, sombras 2048 px, resolución hasta 1.5×.
   - **Media:** sombras 4096 px y resplandor (`UnrealBloomPass`) que de noche hace brillar las ventanas; resolución hasta 2×.
-  - **Alta:** suma oclusión ambiental (`GTAOPass`, solo con geometría opaca) y resolución hasta 2.5×.
+  - **Alta:** suma oclusión ambiental (`GTAOPass`, solo con geometría opaca) y resolución hasta 2.5×. Además (desde `world-manager.js`): agua con reflejos reales de la isla y oleaje animado (addon `Water`), césped 3D instanciado que se mece con el viento y se desvanece con la distancia (`grass.js`, en una capa que el reflejo y los rayos de selección no ven), y terreno con sombreado suave y textura de detalle procedural.
   - El post-procesado se crea recién al elegir media o alta. El regulador de cuadros sigue bajando la resolución si los fps caen.
-  - Los pases de post-procesado de Three.js están copiados en `js/vendor/three/addons/` (`postprocessing/`, `shaders/`, `math/`).
+  - Los pases de post-procesado de Three.js están copiados en `js/vendor/three/addons/` (`postprocessing/`, `shaders/`, `math/`, `objects/Water.js`).
