@@ -106,7 +106,7 @@ Las *skills* son paquetes de instrucciones especializadas que el agente consulta
 
 ## Capturas
 
-> Capturas en calidad Baja, anteriores a las mejoras gráficas de Media y Alta.
+> Capturas en calidad **Alta** (agua reflectante, césped, follaje detallado y sombras de mayor resolución). El reino arranca en calidad Baja; podés cambiarla en Configuración.
 
 | Bienvenida | Región |
 |---|---|
