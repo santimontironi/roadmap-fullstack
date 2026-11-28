@@ -2,7 +2,7 @@
 
 **Un roadmap Full Stack convertido en un reino medieval 3D explorable.**
 
-> 🚀 **Muy pronto en producción.** El reino se va a poder recorrer online, sin instalar nada. Mientras tanto, podés ejecutarlo en tu computadora siguiendo [Cómo ejecutarlo](#cómo-ejecutarlo).
+> 🚀 **Recorrelo online:** [kingdom-developer.netlify.app](https://kingdom-developer.netlify.app/), sin instalar nada. También podés ejecutarlo en tu computadora siguiendo [Cómo ejecutarlo](#cómo-ejecutarlo).
 
 The Developer Kingdom transforma el camino para convertirse en desarrollador Full Stack, desde cero, en una isla de fantasía construida con Three.js. Cada región es una etapa del aprendizaje y cada edificio guarda el conocimiento de una tecnología: explicaciones progresivas, ejemplos de código, ejercicios y un sistema de progreso que ilumina el mundo a medida que avanzás.
 

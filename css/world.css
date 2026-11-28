@@ -114,6 +114,25 @@ body:not(.is-exploring) .world__labels { opacity: 0; }
 
 .welcome.is-leaving { opacity: 0; visibility: hidden; }
 
+/* Telón de carga: tapa el fondo vacío del canvas hasta que el mundo está listo. */
+.welcome::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, var(--wood-800) 0%, var(--wood-950) 75%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.4s ease;
+}
+
+.welcome.is-loading::before { opacity: 1; }
+.welcome.is-loading .welcome__crest { animation: crest-pulse 1.8s ease-in-out infinite; }
+
+@keyframes crest-pulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 6px 18px rgb(0 0 0 / 0.6)); }
+  50% { transform: scale(1.06); filter: drop-shadow(0 0 22px rgb(230 199 122 / 0.55)); }
+}
+
 .welcome__vignette {
   position: fixed;
   inset: 0;
@@ -182,8 +201,9 @@ body:not(.is-exploring) .world__labels { opacity: 0; }
 .welcome__actions { display: grid; justify-items: center; gap: var(--space-3); margin-top: var(--space-3); }
 
 .welcome__loader {
-  width: 220px;
-  height: 3px;
+  position: relative;
+  width: 260px;
+  height: 6px;
   border-radius: 99px;
   background: rgb(255 255 255 / 0.12);
   overflow: hidden;
@@ -192,6 +212,26 @@ body:not(.is-exploring) .world__labels { opacity: 0; }
 
 .welcome__loader span { display: block; width: 0; height: 100%; background: var(--brass-300); transition: width 300ms ease; }
 .welcome__loader.is-done { opacity: 0; }
+
+/* Destello que recorre la barra para que se note actividad aunque un paso tarde. */
+.welcome__loader::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  animation: loader-sweep 1.4s linear infinite;
+}
+
+@keyframes loader-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.welcome__loader-text {
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+  color: var(--brass-300);
+}
 
 .welcome__error {
   max-width: 32rem;

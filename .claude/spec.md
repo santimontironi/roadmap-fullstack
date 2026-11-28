@@ -106,7 +106,7 @@ Responsable de:
 
 Responsable de:
 
-- Pantalla de bienvenida.
+- Pantalla de bienvenida. Mientras el mundo se construye, un telón oscuro tapa el canvas y se muestran el escudo pulsando, una barra con destello animado y el porcentaje de carga; al terminar, el telón se desvanece y el mundo aparece detrás del menú.
 - Paneles.
 - Modal educativo.
 - Navegación.

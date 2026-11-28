@@ -9,6 +9,7 @@ export function createUiManager({ roadmap, progress }) {
   const welcome = requireElement("#welcome");
   const startButton = requireElement("#welcome-start");
   const loaderBar = requireElement("#welcome-loader-bar");
+  const loaderText = requireElement("#welcome-loader-text");
   const errorBox = requireElement("#welcome-error");
   const hud = requireElement("#hud");
   const tooltip = requireElement("#world-tooltip");
@@ -23,18 +24,28 @@ export function createUiManager({ roadmap, progress }) {
   });
   requireElement("#help-open").addEventListener("click", () => help.showModal());
 
+  // Quita el telón de carga para que el mundo aparezca detrás del menú.
+  const finishLoading = () => {
+    welcome.classList.remove("is-loading");
+    loaderBar.parentElement.classList.add("is-done");
+    loaderText.hidden = true;
+  };
+
   const anyDialogOpen = () => Boolean(document.querySelector("dialog[open]"));
 
   return {
     isWorldInputEnabled: () => entered && !anyDialogOpen(),
 
     setLoadProgress(ratio) {
-      loaderBar.style.width = `${Math.round(ratio * 100)}%`;
+      const percent = `${Math.round(ratio * 100)}%`;
+      loaderBar.style.width = percent;
+      loaderText.textContent = `Levantando el reino… ${percent}`;
     },
+
 
     // Habilita el botón de inicio y resuelve cuando el usuario entra al reino.
     waitForStart() {
-      loaderBar.parentElement.classList.add("is-done");
+      finishLoading();
       startButton.disabled = false;
       startButton.querySelector(".btn__label").textContent = "Entrar al reino";
       startButton.focus();
@@ -54,7 +65,7 @@ export function createUiManager({ roadmap, progress }) {
     showFatalError(message) {
       errorBox.textContent = message;
       errorBox.hidden = false;
-      loaderBar.parentElement.classList.add("is-done");
+      finishLoading();
       startButton.querySelector(".btn__label").textContent = "No se pudo cargar el reino";
     },
 

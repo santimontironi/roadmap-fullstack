@@ -41,7 +41,7 @@
   </main>
 
   <!-- Pantalla de bienvenida -->
-  <section id="welcome" class="welcome" aria-labelledby="welcome-title">
+  <section id="welcome" class="welcome is-loading" aria-labelledby="welcome-title">
     <div class="welcome__vignette" aria-hidden="true"></div>
     <div class="welcome__content">
       <img class="welcome__crest" src="assets/icons/crest.svg" alt="" width="88" height="88">
@@ -62,6 +62,7 @@
           <span class="btn__label">Preparando el reino…</span>
         </button>
         <div class="welcome__loader" aria-hidden="true"><span id="welcome-loader-bar"></span></div>
+        <p id="welcome-loader-text" class="welcome__loader-text" aria-live="polite">Levantando el reino… 0%</p>
       </div>
       <p id="welcome-error" class="welcome__error" role="alert" hidden></p>
       <p class="welcome__credit">
