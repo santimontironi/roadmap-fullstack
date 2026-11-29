@@ -6,9 +6,10 @@ const SCHEDULE_AHEAD = 0.3; // segundos que se programan por adelantado
 const TICK_MS = 100;
 const STEPS_PER_BAR = 8; // corcheas en un compás de 4/4
 
+// `level` compensa que de noche suenan menos instrumentos, para que el volumen sea el mismo que de día.
 const MOODS = {
-  day: { bpm: 128, leadGain: 0.075, brightness: 1, drums: true, brass: true },
-  night: { bpm: 100, leadGain: 0.05, brightness: 0.55, drums: false, brass: false },
+  day: { bpm: 128, leadGain: 0.075, brightness: 1, drums: true, brass: true, level: 1 },
+  night: { bpm: 100, leadGain: 0.05, brightness: 0.55, drums: false, brass: false, level: 1.8 }, // ponytail: valor a oído, subir/bajar si no queda parejo
 };
 
 // Acordes: fundamental del bajo y notas de cuerdas/metales (MIDI).
@@ -82,7 +83,8 @@ export function createMusic(ctx, output, noise) {
   glue.ratio.value = 3;
   glue.attack.value = 0.01;
   glue.release.value = 0.2;
-  glue.connect(output);
+  const moodLevel = ctx.createGain();
+  glue.connect(moodLevel).connect(output);
 
   const stepSeconds = () => 60 / mood.bpm / 2;
 
@@ -245,6 +247,7 @@ export function createMusic(ctx, output, noise) {
     },
     setNight(night) {
       mood = night ? MOODS.night : MOODS.day;
+      moodLevel.gain.setTargetAtTime(mood.level, ctx.currentTime, 0.5);
     },
   };
 }
