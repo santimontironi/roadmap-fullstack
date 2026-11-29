@@ -29,7 +29,7 @@ async function start() {
   const notify = createNotifications();
   const ui = createUiManager({ roadmap, progress });
   const settings = createSettingsStore();
-  const audio = createAudioManager({ music: settings.get("music"), sfx: settings.get("sfx"), night: settings.get("night") });
+  const audio = createAudioManager({ music: settings.get("music"), sfx: settings.get("sfx") });
   const settingsPanel = createSettingsPanel({ settings });
   ui.bindSounds(audio.play);
 
@@ -130,10 +130,7 @@ async function start() {
   settings.subscribe((key, value) => {
     if (key === "music") audio.setMusic(value);
     if (key === "sfx") audio.setSfx(value);
-    if (key === "night") {
-      world.setNight(value);
-      audio.setNight(value);
-    }
+    if (key === "night") world.setNight(value);
     if (key === "quality") world.setQuality(value);
   });
 

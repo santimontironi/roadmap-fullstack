@@ -46,7 +46,7 @@ The Developer Kingdom transforma el camino para convertirse en desarrollador Ful
 - **Códice educativo**: un panel amplio con índice de conceptos, contenido progresivo, bloques de código con resaltado de sintaxis y botón de copiar, ejercicios por nivel y navegación entre tecnologías relacionadas sin cerrar el panel.
 - **198 conceptos, 110 ejercicios y 7 proyectos integradores** de dificultad creciente, escritos para personas que empiezan desde cero.
 - **Progreso persistente** en LocalStorage, por concepto, tecnología, región y total. El mundo lo refleja: anillos de estado, insignias en los emblemas, faros de luz, caminos dorados y monumentos de región.
-- **Ciclo día/noche** con transición suave: cielo estrellado con luna, ventanas que se encienden, luciérnagas y una música más pausada de noche.
+- **Ciclo día/noche** con transición suave: cielo estrellado con luna, ventanas que se encienden, luciérnagas.
 - **Sonido sintetizado** con Web Audio API: un tema épico medieval con tambores de guerra, bajo galopante, cuerdas, metales y violín y efectos al elegir edificios, navegar, abrir el códice y completar tecnologías. No usa archivos de audio.
 - **Configuración** (ícono de engranaje) para activar o desactivar la música, los efectos y el modo noche, y elegir la calidad gráfica, guardada en el navegador.
 - **Navegación alternativa sin mapa**: el panel de regiones lista todos los lugares y se puede recorrer con el teclado.
@@ -296,7 +296,7 @@ Lo siguiente se verificó en Chrome (headless, con WebGL) a 1440×900 y 390×844
 - Diseño móvil: códice a pantalla completa, índice deslizable y sin desbordamiento horizontal.
 - Validación automática del contenido: todas las referencias entre tecnologías existen y los 243 bloques de código se resaltan sin perder texto.
 
-Las mejoras gráficas de Media y Alta (agua reflectante, césped, vegetación detallada, fauna, orilla) y la música nueva se validaron con pruebas en Node.js: las geometrías se construyen sin valores inválidos, los cambios entre calidades funcionan y el secuenciador recorre el tema completo de día y de noche. Falta la revisión visual en navegador.
+Las mejoras gráficas de Media y Alta (agua reflectante, césped, vegetación detallada, fauna, orilla) y la música nueva se validaron con pruebas en Node.js: las geometrías se construyen sin valores inválidos, los cambios entre calidades funcionan y el secuenciador recorre el tema completo. Falta la revisión visual en navegador.
 
 ## Créditos y licencias
 

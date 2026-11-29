@@ -1,16 +1,12 @@
 // Música de fondo: un tema épico medieval en Re menor con tambores de guerra, bajo galopante,
 // cuerdas en ostinato, golpes de metales y una melodía de violín. Forma A A' B A' que se repite.
-// De noche baja el tempo y quedan solo los tambores graves, las cuerdas y una melodía más suave.
 
 const SCHEDULE_AHEAD = 0.3; // segundos que se programan por adelantado
 const TICK_MS = 100;
 const STEPS_PER_BAR = 8; // corcheas en un compás de 4/4
 
-// `level` compensa que de noche suenan menos instrumentos, para que el volumen sea el mismo que de día.
-const MOODS = {
-  day: { bpm: 128, leadGain: 0.075, brightness: 1, drums: true, brass: true, level: 1 },
-  night: { bpm: 100, leadGain: 0.05, brightness: 0.55, drums: false, brass: false, level: 1.8 }, // ponytail: valor a oído, subir/bajar si no queda parejo
-};
+const BPM = 128;
+const LEAD_GAIN = 0.075;
 
 // Acordes: fundamental del bajo y notas de cuerdas/metales (MIDI).
 const CHORDS = {
@@ -75,7 +71,6 @@ export function createMusic(ctx, output, noise) {
   let timer = null;
   let nextStepTime = 0;
   let step = 0;
-  let mood = MOODS.day;
 
   // Un compresor suave une la mezcla y evita saturar cuando suenan todos los instrumentos.
   const glue = ctx.createDynamicsCompressor();
@@ -83,18 +78,17 @@ export function createMusic(ctx, output, noise) {
   glue.ratio.value = 3;
   glue.attack.value = 0.01;
   glue.release.value = 0.2;
-  const moodLevel = ctx.createGain();
-  glue.connect(moodLevel).connect(output);
+  glue.connect(output);
 
-  const stepSeconds = () => 60 / mood.bpm / 2;
+  const stepSeconds = () => 60 / BPM / 2;
 
   /** Nota con filtro paso bajo y envolvente; `voices` son [forma de onda, desafinación en cents, nivel]. */
   const note = (midi, time, duration, { voices, gain, attack = 0.01, release = 0.15, cutoff, cutoffEnd = cutoff, vibrato = 0 }) => {
     const end = time + duration;
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(cutoff * mood.brightness, time);
-    filter.frequency.exponentialRampToValueAtTime(cutoffEnd * mood.brightness, end);
+    filter.frequency.setValueAtTime(cutoff, time);
+    filter.frequency.exponentialRampToValueAtTime(cutoffEnd, end);
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, time);
@@ -159,10 +153,6 @@ export function createMusic(ctx, output, noise) {
   };
 
   const scheduleDrums = (stepInBar, isFillBar, isPhraseStart, time) => {
-    if (!mood.drums) {
-      if (stepInBar % 4 === 0) warDrum(time, stepInBar === 0 ? 0.32 : 0.2);
-      return;
-    }
     if (isPhraseStart && stepInBar === 0) noiseHit(time, { type: "highpass", frequency: 5000, gain: 0.07, decay: 1.4 });
     // Redoble de toms en semicorcheas al cerrar cada frase.
     if (isFillBar && stepInBar >= 4) {
@@ -203,10 +193,8 @@ export function createMusic(ctx, output, noise) {
         note(pad - 12, time, unit * STEPS_PER_BAR, { voices: [["sawtooth", -9, 0.5], ["sawtooth", 9, 0.5]], gain: 0.016, attack: 0.35, release: 0.6, cutoff: 1100 });
       }
       // Golpe de metales que marca cada compás.
-      if (mood.brass) {
-        for (const brass of [...chord.tones, chord.bass + 12]) {
-          note(brass, time, unit * 1.6, { voices: [["sawtooth", 0, 1], ["sawtooth", 5, 0.4]], gain: 0.024, attack: 0.02, cutoff: 3200, cutoffEnd: 700 });
-        }
+      for (const brass of [...chord.tones, chord.bass + 12]) {
+        note(brass, time, unit * 1.6, { voices: [["sawtooth", 0, 1], ["sawtooth", 5, 0.4]], gain: 0.024, attack: 0.02, cutoff: 3200, cutoffEnd: 700 });
       }
     }
 
@@ -215,7 +203,7 @@ export function createMusic(ctx, output, noise) {
       if (melody.step !== stepInBar) continue;
       note(melody.midi, time, unit * melody.steps * 0.92, {
         voices: [["sawtooth", 0, 0.7], ["triangle", 1200, 0.25], ["square", 4, 0.15]],
-        gain: mood.leadGain,
+        gain: LEAD_GAIN,
         attack: 0.03,
         release: 0.2,
         cutoff: 3400,
@@ -244,10 +232,6 @@ export function createMusic(ctx, output, noise) {
       if (!timer) return;
       clearInterval(timer);
       timer = null;
-    },
-    setNight(night) {
-      mood = night ? MOODS.night : MOODS.day;
-      moodLevel.gain.setTargetAtTime(mood.level, ctx.currentTime, 0.5);
     },
   };
 }

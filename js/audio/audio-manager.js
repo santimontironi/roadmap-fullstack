@@ -102,8 +102,8 @@ const EFFECTS = {
   },
 };
 
-export function createAudioManager({ music: musicEnabled, sfx: sfxEnabled, night }) {
-  const state = { music: musicEnabled, sfx: sfxEnabled, night };
+export function createAudioManager({ music: musicEnabled, sfx: sfxEnabled }) {
+  const state = { music: musicEnabled, sfx: sfxEnabled };
   let ctx = null;
   let buses = null;
   let music = null;
@@ -140,7 +140,6 @@ export function createAudioManager({ music: musicEnabled, sfx: sfxEnabled, night
     buses = { musicBus, sfxBus };
     noise = createNoiseBuffer(ctx);
     music = createMusic(ctx, musicBus, noise);
-    music.setNight(state.night);
 
     // Sin pestaña visible no hace falta seguir generando audio.
     document.addEventListener("visibilitychange", () => {
@@ -185,10 +184,6 @@ export function createAudioManager({ music: musicEnabled, sfx: sfxEnabled, night
     setSfx(enabled) {
       state.sfx = enabled;
       if (ctx) fade(buses.sfxBus.gain, enabled ? LEVELS.sfx : 0);
-    },
-    setNight(value) {
-      state.night = value;
-      music?.setNight(value);
     },
   };
 }
