@@ -40,7 +40,7 @@ The Developer Kingdom transforma el camino para convertirse en desarrollador Ful
 - **Mundo 3D real y procedural.** Isla con relieve, montañas nevadas, río con puentes, lago, bahía, bosques instanciados, aldeas, nubes y partículas. Todo se genera en el navegador con un generador determinista: no se descarga ningún modelo ni textura.
 - **Un mundo vivo.** Agua con reflejos reales de la isla y oleaje, césped 3D y copas de árboles que se mecen con el viento, flores silvestres, espuma que va y viene en la orilla, aves que planean en círculos y mariposas sobre las praderas.
 - **Tres calidades gráficas.** Baja (por defecto, liviana para cualquier equipo), Media y Alta, con sombras más nítidas, resplandor nocturno, oclusión ambiental, vegetación detallada con texturas y un regulador que baja la resolución si los fps caen.
-- **39 lugares interactivos** distribuidos en 8 regiones, cada uno con un edificio propio (castillo, biblioteca, molino, faro, puerto con barco vikingo, mina, templo, ciudadela…) y el **logo oficial** de su tecnología.
+- **39 lugares interactivos** distribuidos en 8 regiones, con 17 tipos de edificio (castillo, biblioteca, molino, faro, puerto con barco vikingo, mina, templo, ciudadela…). Cada lugar lleva un emblema con el **logo oficial** de una tecnología o herramienta relacionada o, si no corresponde un logo, un monograma.
 - **Selección en la escena 3D** mediante raycasting: hover con tooltip, resaltado del edificio y clic o toque para abrir su códice.
 - **Cámara tipo mapa**: desplazamiento, rotación, zoom hacia el cursor, transiciones suaves entre regiones y lugares, vista general y límites para no perderse.
 - **Códice educativo**: un panel amplio con índice de conceptos, contenido progresivo, bloques de código con resaltado de sintaxis y botón de copiar, ejercicios por nivel y navegación entre tecnologías relacionadas sin cerrar el panel.
@@ -234,8 +234,8 @@ Para agregar una tecnología nueva alcanza con sumar su ubicación en `js/data/r
 
 - **Sin frameworks ni bundler.** El stack obligatorio es HTML, CSS y JavaScript vanilla. Three.js se incluye como copia local y se resuelve con un import map, así el proyecto funciona sin conexión y con la versión fijada.
 - **Mundo procedural en lugar de modelos GLTF.** El terreno, los edificios y la vegetación se generan con geometrías de Three.js y ruido determinista. Esto evita descargar megabytes de modelos y permite que el mundo se adapte a los datos. La calidad Baja conserva una estética low-poly; Media y Alta reemplazan árboles, rocas y terreno por versiones detalladas en las mismas posiciones.
-- **Edificios fusionados con color por vértice.** Cada edificio se arma con piezas simples (cajas, cilindros, conos, prismas) que se fusionan en una sola geometría con un solo material: una draw call por edificio.
-- **Emblemas como texturas de canvas.** Los logos SVG se dibujan en un canvas junto con el anillo e insignia de estado, y se usan como sprites que siempre miran a la cámara.
+- **Edificios fusionados con color por vértice.** Cada edificio se arma con piezas simples (cajas, cilindros, conos, prismas) que se fusionan en una sola geometría con un solo material. Las ventanas se fusionan en una segunda malla, con un material compartido que se enciende de noche, y solo quedan aparte las piezas animadas (llamas, cristales y aspas): entre 1 y 5 mallas por edificio.
+- **Emblemas como texturas de canvas.** Los logos SVG (o los monogramas) se dibujan en un canvas junto con el anillo e insignia de estado, y se usan como sprites que siempre miran a la cámara.
 - **Audio sin archivos.** La música y los efectos se sintetizan con osciladores, filtros y una reverberación generada. El contexto de audio se crea con el clic en "Entrar al reino", como exigen los navegadores, y se suspende cuando la pestaña no está visible.
 - **Datos separados del renderizado.** El contenido educativo es una estructura de datos (bloques de párrafo, código, listas, tablas, avisos) que el renderizador convierte en HTML.
 
@@ -247,30 +247,30 @@ Algunos problemas que hubo que resolver y cómo se resolvieron.
 
 **Una banda sonora sin archivos.** La música es un tema compuesto, escrito en una notación compacta (`"D5:2 A4 D5 E5 F5:2 E5"`) y tocado por un secuenciador propio sobre Web Audio API. Como `setInterval` se atrasa, el secuenciador programa las notas con unas décimas de segundo de anticipación sobre el reloj del audio, y el ritmo queda exacto. Tambores, bajo, cuerdas, metales y violín son osciladores con filtros y envolventes, unidos por un compresor.
 
-**Animar cientos de miles de objetos sin recorrerlos.** El césped, las copas de los árboles y las alas de las aves se mueven inyectando código en los shaders de Three.js con `onBeforeCompile`. Cada instancia calcula su balanceo en la GPU a partir de su posición en el mundo, así las ráfagas recorren la isla de forma coherente y la CPU no actualiza nada.
+**Animar cientos de miles de hojas sin recorrerlas.** El césped, las copas de los árboles y las alas de las aves se mueven inyectando código en los shaders de Three.js con `onBeforeCompile`. Cada instancia calcula su balanceo en la GPU a partir de su posición en el mundo, así las ráfagas recorren la isla de forma coherente y la CPU no actualiza nada.
 
-**Tres calidades gráficas sin duplicar la escena.** Cada módulo del mundo (agua, césped, terreno, vegetación, fauna) expone `setQuality(level)` y crea su versión detallada recién la primera vez que se la pide. La vegetación detallada comparte las matrices de instancia de la simple: es el mismo bosque con otra geometría. El post-procesado también se crea a demanda, y un regulador baja la resolución si los fps caen por debajo de unos 45.
+**Tres calidades gráficas sin duplicar la escena.** Cada módulo del mundo ajusta su propio detalle (agua, césped, terreno y fauna con `setQuality(level)`; la vegetación con `setHighDetail(enabled)`) y crea su versión detallada recién la primera vez que se la pide. La vegetación detallada comparte las matrices de instancia de la simple: es el mismo bosque con otra geometría. El post-procesado también se crea a demanda, y un regulador baja la resolución si los fps caen por debajo de unos 45.
 
 **Reflejos reales sin pagar dos veces el césped.** El agua de Media y Alta vuelve a dibujar la escena desde una cámara espejada. El césped vive en una capa que esa cámara no ve, así el reflejo muestra la isla, los árboles y el cielo sin procesar otra vez cientos de miles de hojas.
 
 **Oclusión ambiental sin manchas.** `GTAOPass` dibuja la escena con su propio material, que no conoce la transparencia ni el viento: el agua y los emblemas dejaban sombras falsas y el césped quedaba desfasado. Una subclase oculta durante ese pase los objetos transparentes y los animados por shader.
 
-**Noche sin recalcular sombras.** Las sombras se dibujan una sola vez y se congelan. Para que sigan valiendo de noche, la luna ocupa la misma dirección que el sol y solo cambian colores, intensidades y el brillo de un material de ventanas compartido.
+**Noche sin recalcular sombras.** Las sombras se dibujan una vez y quedan congeladas hasta que se cambia la calidad gráfica. Para que sigan valiendo de noche, la luna ocupa la misma dirección que el sol y solo cambian colores, intensidades y el brillo de un material de ventanas compartido.
 
-**Progreso sin estados contradictorios.** El estado de una tecnología no se guarda: se deriva de sus conceptos. Marcar una tecnología marca sus conceptos y completar todos los conceptos completa la tecnología, así el mapa, el HUD y el códice nunca se contradicen.
+**Progreso sin estados contradictorios.** El estado de cada tecnología se guarda junto al de sus conceptos y ambos se sincronizan en cada cambio. Marcar una tecnología como completada completa sus conceptos, y completar todos los conceptos completa la tecnología, así el mapa, el HUD y el códice nunca se contradicen.
 
 ## Rendimiento
 
-- `InstancedMesh` para árboles, rocas, arbustos, cabañas, césped, flores, aves y mariposas (cientos de miles de objetos en pocas draw calls).
+- `InstancedMesh` para árboles, rocas, arbustos, cabañas, césped, flores, aves y mariposas (unas 47.000 instancias en calidad Alta, con más de 230.000 hojas de césped, en pocas draw calls).
 - El viento del césped y de los árboles y el aleteo de los animales se calculan en la GPU: solo se actualizan por CPU las ~120 matrices de los animales.
 - El césped vive en una capa propia de la cámara: el reflejo del agua y el raycasting no lo procesan.
-- Una sola luz direccional con sombras **estáticas**: el mapa de sombras se dibuja una vez y se congela.
+- Una sola luz direccional con sombras **estáticas**: el mapa de sombras se dibuja una vez, se congela y solo se vuelve a dibujar al cambiar la calidad gráfica.
 - **Tres niveles de calidad gráfica.** Baja (por defecto en escritorio y móvil) dibuja directo y limita la resolución a 1.5×. Media suma sombras más finas, resplandor nocturno, agua con reflejos reales, césped 3D cercano, árboles, arbustos y rocas detallados con texturas y viento, terreno con textura de detalle y aves. Alta suma oclusión ambiental, sombras más nítidas, reflejos de mayor resolución, césped con flores en toda la isla, espuma y arena mojada en la costa y mariposas. Todo se crea recién al elegir esa calidad.
 - **Ajuste automático de resolución** en todas las calidades si el promedio cae por debajo de unos 45 fps.
 - El render se **pausa** mientras el códice está abierto.
 - El hover se resuelve una vez por cuadro contra zonas de selección invisibles y simples.
 - Geometrías y materiales compartidos, y liberación de las geometrías temporales tras fusionarlas.
-- Sin `backdrop-filter` sobre el canvas: el desenfoque se recalcularía en cada cuadro.
+- Sin `backdrop-filter` sobre el canvas mientras se explora, porque el desenfoque se recalcularía en cada cuadro. Solo lo usa el fondo del códice, con el render pausado.
 
 ## Accesibilidad
 
@@ -294,9 +294,9 @@ Lo siguiente se verificó en Chrome (headless, con WebGL) a 1440×900 y 390×844
 - Atajos de teclado (`H`, `N`, `1`–`8`, `Esc`).
 - Modo noche, configuración de sonido y persistencia de preferencias al recargar; el audio se inicia con el clic de entrada y la música deja de generar notas al desactivarla.
 - Diseño móvil: códice a pantalla completa, índice deslizable y sin desbordamiento horizontal.
-- Validación automática del contenido: todas las referencias entre tecnologías existen y los 243 bloques de código se resaltan sin perder texto.
+- Validación automática del contenido: todas las referencias entre tecnologías existen y los 248 bloques de código se resaltan sin perder texto.
 
-Las mejoras gráficas de Media y Alta (agua reflectante, césped, vegetación detallada, fauna, orilla) y la música nueva se validaron con pruebas en Node.js: las geometrías se construyen sin valores inválidos, los cambios entre calidades funcionan y el secuenciador recorre el tema completo. Falta la revisión visual en navegador.
+Las mejoras gráficas de Media y Alta (agua reflectante, césped, vegetación detallada, fauna, orilla) y la música nueva se validaron con pruebas en Node.js: las geometrías se construyen sin valores inválidos, los cambios entre calidades funcionan y el secuenciador recorre el tema completo. Además, la calidad Alta se ejecutó en Chrome headless sobre el sitio publicado (de ahí salen las capturas) y la música se renderizó en Chrome headless para medir su volumen, sin errores de consola. Quedan pendientes una revisión visual completa de Media y Alta y escuchar la música de oído.
 
 ## Créditos y licencias
 
